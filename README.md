@@ -6,11 +6,12 @@
 [![npm](https://img.shields.io/npm/v/@adi-devtools/contracts?label=%40adi-devtools%2Fcontracts)](https://npmjs.com/package/@adi-devtools/contracts)
 [![npm](https://img.shields.io/npm/v/hardhat-adi-network?label=hardhat-adi-network)](https://npmjs.com/package/hardhat-adi-network)
 [![npm](https://img.shields.io/npm/v/create-adi-app?label=create-adi-app)](https://npmjs.com/package/create-adi-app)
+[![npm](https://img.shields.io/npm/v/adi-doctor?label=adi-doctor)](https://npmjs.com/package/adi-doctor)
 [![npm downloads](https://img.shields.io/npm/dw/@adi-devtools/sdk?label=sdk%20downloads)](https://npmjs.com/package/@adi-devtools/sdk)
 
 The missing developer ecosystem for [ADI Chain](https://docs.adi.foundation) - a ZK rollup L2 secured by Ethereum.
 
-SDK, Hardhat plugin, starter app, contract templates and six examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
+SDK, Hardhat plugin, starter app, a project checker, contract templates and nine examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
 
 **New: [Ship or Wait](https://ship-or-wait.vercel.app)**, an AI agent that tells you if you really got paid on ADI. Use the page, or [give it to your own agent](apps/ship-or-wait).
 
@@ -46,7 +47,7 @@ Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, mess
 | [`examples/ship-when-final`](examples/ship-when-final) | Node | Tells your shop or bot when a payment is final on Ethereum, with signed webhooks. No key needed |
 | [`examples/first-agent`](examples/first-agent) | Node | Check your AI agent's file and register it on ERC-8004. Try it for free before you send |
 | [`examples/counter-dapp`](examples/counter-dapp) | Hardhat + HTML | Simple on-chain counter - increment, set value, read state |
-| [`examples/voting-dapp`](examples/voting-dapp) | Foundry + HTML | Production-ready voting dApp - proposals, vote counts, progress bars, single vote per wallet |
+| [`examples/voting-dapp`](examples/voting-dapp) | Foundry + HTML | Voting dApp - proposals, vote counts, progress bars, single vote per wallet |
 | [`examples/gasless-voting-dapp`](examples/gasless-voting-dapp) | Foundry + HTML | Voting dApp + `GaslessPaymaster.sol` reference contract - **paymaster is not active on current ADI Chain OS**, included for future protocol support |
 | [`examples/nft-mint`](examples/nft-mint) | Foundry + HTML | ERC-721 collection - mint tokens, browse the gallery, owner controls for price and supply |
 | [`examples/simple-dao`](examples/simple-dao) | Foundry + HTML | On-chain DAO - join, create proposals, vote FOR/AGAINST, finalize results, execute treasury releases |
@@ -96,7 +97,7 @@ These are the most immediately useful part of this package - the system contract
 
 ```powershell
 $env:PATH += ";$env:USERPROFILE\.foundry\bin"
-# To persist: System ? Environment Variables ? Path ? New
+# To persist: System > Environment Variables > Path > New
 ```
 
 ---
@@ -262,7 +263,7 @@ const paymasterInput = iface.encodeFunctionData("approvalBased", [
 ]);
 ```
 
-### L2 ? L1 messaging
+### L2 to L1 messaging
 
 ```typescript
 import { L1_MESSENGER_ADDRESS, L1_MESSENGER_ABI } from "@adi-devtools/contracts/system";
@@ -384,7 +385,7 @@ pnpm install    # installs all packages and links workspace dependencies
 pnpm build
 ```
 
-Build order: **sdk ? hardhat-plugin ? contracts ? create-adi-app** (SDK first because everything else imports it).
+Build order: **sdk, hardhat-plugin, contracts, create-adi-app** (SDK first because everything else imports it). `adi-doctor` has no build step.
 
 To build a single package:
 
@@ -415,6 +416,10 @@ adi-dev-tools/
 |       +-- templates/
 |           +-- hardhat/   (copied into new Hardhat projects)
 |           +-- foundry/   (copied into new Foundry projects)
+|   +-- adi-doctor/        (adi-doctor CLI)
++-- apps/
+|   +-- adi-check/         (the ADI Check page)
+|   +-- ship-or-wait/      (agent 0 and Where's my ADI?)
 +-- examples/
 |   +-- pay-without-adi/       (USDC payments, the shop pays the fee)
 |   +-- ship-when-final/       (watches payments until they are final)
@@ -445,6 +450,9 @@ cd packages/contracts && npm publish --access public
 
 # 4. CLI
 cd packages/create-adi-app && npm publish --access public
+
+# 5. Doctor (needs none of the others)
+cd packages/adi-doctor && npm publish --access public
 ```
 
 ---

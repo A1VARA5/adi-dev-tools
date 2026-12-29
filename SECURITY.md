@@ -8,6 +8,7 @@
 | `@adi-devtools/contracts` latest | Yes |
 | `hardhat-adi-network` latest | Yes |
 | `create-adi-app` latest | Yes |
+| `adi-doctor` latest | Yes |
 | Any previous major version | No - please upgrade |
 
 ## Reporting a Vulnerability
@@ -33,7 +34,7 @@ You will receive a response within 3 business days. If the issue is confirmed, a
 This policy covers:
 
 - All packages published under `@adi-devtools` on npm
-- The `create-adi-app` CLI
+- The `create-adi-app` and `adi-doctor` CLIs, and `hardhat-adi-network`
 - Example dApps in `examples/`
 
 **Out of scope**: Vulnerabilities in ADI Chain itself or its RPC infrastructure. For those, contact ADI Foundation directly at https://docs.adi.foundation.
