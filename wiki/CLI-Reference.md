@@ -132,7 +132,7 @@ NETWORK=mainnet npm run deploy                               # Counter.sol on ma
 DEPLOY_ARGS='["My Poll",["Yes","No"]]' CONTRACT=Voting npm run deploy  # with constructor args
 ```
 
-> Always use `npm run deploy` instead of `hardhat ignition deploy`. The ADI testnet RPC does not support the `pending` block tag that Ignition uses for nonce synchronization. The `deploy.mjs` script uses `ethers.js` directly and avoids this issue entirely.
+> Always use `npm run deploy` instead of `hardhat ignition deploy`. In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardhat Ignition needs. It does now, but I haven't retried a full Ignition deploy, so `deploy.mjs` is the safe way. The `deploy.mjs` script uses `ethers.js` directly and avoids this issue entirely.
 
 ---
 

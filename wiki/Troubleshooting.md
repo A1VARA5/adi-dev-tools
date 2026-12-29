@@ -94,7 +94,7 @@ The `deploy.mjs` script checks balance and exits with a clear message if it is z
 <details>
 <summary><strong>hardhat ignition deploy fails - odd number of digits or nonce error</strong></summary>
 
-The ADI testnet RPC does not support the `pending` block tag that Hardhat Ignition uses for nonce sync. Use `deploy.mjs` instead:
+In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardhat Ignition needs. It does now, but I haven't retried a full Ignition deploy, so `deploy.mjs` is the safe way. Use `deploy.mjs` instead:
 
 ```bash
 npm run deploy

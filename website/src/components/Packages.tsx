@@ -133,8 +133,8 @@ const AFTER_CODE = [
   { t: '}', c: '' },
   { t: '', c: '' },
   { t: '// Deploy:', c: 'tok-comment' },
-  { t: '$ npx hardhat deploy --network adi-testnet', c: 'tok-cmd' },
-  { t: '$ npx hardhat deploy --network adi-mainnet', c: 'tok-cmd' },
+  { t: '$ npx hardhat run deploy.ts --network adi-testnet', c: 'tok-cmd' },
+  { t: '$ npx hardhat run deploy.ts --network adi-mainnet', c: 'tok-cmd' },
 ]
 
 export default function Packages() {

@@ -1,8 +1,11 @@
 {
   "name": "@adi-devtools/contracts",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Solidity contract templates and system contract ABIs for ADI Chain",
-  "files": ["src", "dist"],
+  "files": [
+    "src",
+    "dist"
+  ],
   "exports": {
     "./system": {
       "types": "./dist/system/index.d.ts",
@@ -15,12 +18,22 @@
     "test": "forge test",
     "clean": "forge clean && rimraf dist"
   },
-  "keywords": ["adi", "adi-chain", "solidity", "smart-contracts", "erc20", "erc721", "voting", "system-contracts", "abi"],
+  "keywords": [
+    "adi",
+    "adi-chain",
+    "solidity",
+    "smart-contracts",
+    "erc20",
+    "erc721",
+    "voting",
+    "system-contracts",
+    "abi"
+  ],
   "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/A1VARA5/adi-dev-tools",
+    "url": "git+https://github.com/A1VARA5/adi-dev-tools.git",
     "directory": "packages/contracts"
   },
   "homepage": "https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/contracts#readme",

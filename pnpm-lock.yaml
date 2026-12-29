@@ -67,8 +67,8 @@ importers:
   packages/hardhat-plugin:
     dependencies:
       '@adi-devtools/sdk':
-        specifier: ^0.1.0
-        version: 0.1.0(viem@2.47.6(typescript@5.9.3)(zod@3.25.76))
+        specifier: ^0.2.0
+        version: 0.2.0(viem@2.47.6(typescript@5.9.3)(zod@3.25.76))
     devDependencies:
       hardhat:
         specifier: ^3.0.0
@@ -100,6 +100,14 @@ packages:
 
   '@adi-devtools/sdk@0.1.0':
     resolution: {integrity: sha512-ka90K0jMYTsNhUV71FckDqv+yyPUIrOp3KDbRVbkPtfvA/1x1qaM8fvQ7MPKrv/JTNheXCc6PWDH6MgYvXwMqg==}
+    peerDependencies:
+      viem: '>=2.0.0'
+    peerDependenciesMeta:
+      viem:
+        optional: true
+
+  '@adi-devtools/sdk@0.2.0':
+    resolution: {integrity: sha512-SzF7pcXPXGMDJOIiGFKkTP7QPBUMdjkow5HH3vmch2kXF8vQwHSfKRMEKEM4mToeQBVi5f48IvuGATnfjrTjLw==}
     peerDependencies:
       viem: '>=2.0.0'
     peerDependenciesMeta:
@@ -1061,6 +1069,15 @@ packages:
 snapshots:
 
   '@adi-devtools/sdk@0.1.0(viem@2.47.6(typescript@5.9.3)(zod@3.25.76))':
+    dependencies:
+      ethers: 6.16.0
+    optionalDependencies:
+      viem: 2.47.6(typescript@5.9.3)(zod@3.25.76)
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
+  '@adi-devtools/sdk@0.2.0(viem@2.47.6(typescript@5.9.3)(zod@3.25.76))':
     dependencies:
       ethers: 6.16.0
     optionalDependencies:

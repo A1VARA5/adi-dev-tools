@@ -96,7 +96,7 @@ export default defineConfig({
 ```
 
 ```bash
-TESTNET_PRIVATE_KEY=0x... npx hardhat deploy --network adi-testnet
+TESTNET_PRIVATE_KEY=0x... npx hardhat run scripts/deploy.ts --network adi-testnet
 ```
 
 See [[Hardhat Plugin]] for details.

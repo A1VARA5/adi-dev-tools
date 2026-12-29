@@ -1,22 +1,31 @@
 {
   "name": "@adi-devtools/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "JavaScript/TypeScript SDK for ADI Chain — pre-configured ethers.js + viem helpers",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "clean": "rimraf dist",
     "lint": "tsc --noEmit",
     "test": "node --test test/*.test.mjs"
   },
-  "keywords": ["adi", "adi-chain", "adi-foundation", "zkrollup", "evm", "blockchain"],
+  "keywords": [
+    "adi",
+    "adi-chain",
+    "adi-foundation",
+    "zkrollup",
+    "evm",
+    "blockchain"
+  ],
   "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/A1VARA5/adi-dev-tools",
+    "url": "git+https://github.com/A1VARA5/adi-dev-tools.git",
     "directory": "packages/sdk"
   },
   "homepage": "https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/sdk#readme",
@@ -34,6 +43,8 @@
     "viem": ">=2.0.0"
   },
   "peerDependenciesMeta": {
-    "viem": { "optional": true }
+    "viem": {
+      "optional": true
+    }
   }
 }

@@ -40,15 +40,10 @@ After installing the plugin, two networks are available:
 
 ## Deploying
 
+Pass the network name to whatever you deploy with, for example your own script:
+
 ```bash
-# Set your private key
-export TESTNET_PRIVATE_KEY=0xYourKeyHere
-
-# Deploy to testnet
-npx hardhat deploy --network adi-testnet
-
-# Deploy to mainnet
-npx hardhat deploy --network adi-mainnet
+npx hardhat run scripts/deploy.ts --network adi-testnet
 ```
 
 ---
@@ -56,7 +51,7 @@ npx hardhat deploy --network adi-mainnet
 ## Full hardhat.config.ts (with accounts)
 
 ```typescript
-import { defineConfig, vars } from "hardhat/config";
+import { configVariable, defineConfig } from "hardhat/config";
 import adiNetworkPlugin from "hardhat-adi-network";
 
 export default defineConfig({
@@ -70,13 +65,13 @@ export default defineConfig({
       type: "http",
       chainType: "generic",
       url: "https://rpc.ab.testnet.adifoundation.ai",
-      accounts: [vars.get("TESTNET_PRIVATE_KEY")],
+      accounts: [configVariable("TESTNET_PRIVATE_KEY")],
     },
     "adi-mainnet": {
       type: "http",
       chainType: "generic",
       url: "https://rpc.adifoundation.ai",
-      accounts: [vars.get("MAINNET_PRIVATE_KEY")],
+      accounts: [configVariable("MAINNET_PRIVATE_KEY")],
     },
   },
 
@@ -92,9 +87,9 @@ export default defineConfig({
 
 ## Using Hardhat Ignition vs deploy.mjs
 
-> **Important**: `hardhat ignition deploy` fails on ADI testnet with a nonce sync error because the ADI RPC does not support the `pending` block tag that Ignition uses internally.
+In March 2026 `hardhat ignition deploy` failed on ADI testnet, because the RPC didn't know the `pending` block tag. The RPC answers it now, on both networks (checked 2026-12-29), but I haven't tried a full Ignition deploy since.
 
-Use the `deploy.mjs` script included in the `create-adi-app` Hardhat template instead:
+If it gives you trouble, use the `deploy.mjs` that comes with the `create-adi-app` Hardhat template:
 
 ```bash
 npm run deploy                     # deploys Counter.sol
@@ -109,9 +104,10 @@ The script uses `ethers.js` directly and has no `pending` block tag dependency.
 ## Verifying the plugin loaded
 
 ```bash
-npx hardhat networks
-# Should list adi-testnet and adi-mainnet in the output
+npx hardhat console --network adi-testnet
 ```
+
+If it opens, the network is there. If not, Hardhat says it doesn't know that name.
 
 ---
 
@@ -123,6 +119,6 @@ Make sure you are on Hardhat v3 and using the `plugins: []` array in `defineConf
 
 **`ENOENT .env` or private key undefined**
 
-Use `vars.get("TESTNET_PRIVATE_KEY")` (Hardhat v3 config variables) or set `process.env.TESTNET_PRIVATE_KEY` before running the command.
+Use `configVariable("TESTNET_PRIVATE_KEY")` (Hardhat v3 config variables) or set `process.env.TESTNET_PRIVATE_KEY` before running the command.
 
 More errors in [[Troubleshooting]].

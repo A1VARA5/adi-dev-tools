@@ -1,12 +1,17 @@
 {
   "name": "create-adi-app",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "CLI scaffold tool — create a fully configured ADI Chain dApp in one command",
   "main": "dist/index.js",
   "bin": {
-    "create-adi-app": "./bin/create-adi-app.js"
+    "create-adi-app": "bin/create-adi-app.js"
   },
-  "files": ["dist", "bin", "scripts", "templates"],
+  "files": [
+    "dist",
+    "bin",
+    "scripts",
+    "templates"
+  ],
   "scripts": {
     "build": "tsc && node scripts/add-shebang.js",
     "clean": "rimraf dist",
@@ -14,12 +19,19 @@
     "test": "node --test test/*.test.mjs",
     "dev": "ts-node src/index.ts"
   },
-  "keywords": ["adi", "adi-chain", "create-app", "scaffold", "cli", "zkrollup"],
+  "keywords": [
+    "adi",
+    "adi-chain",
+    "create-app",
+    "scaffold",
+    "cli",
+    "zkrollup"
+  ],
   "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/A1VARA5/adi-dev-tools",
+    "url": "git+https://github.com/A1VARA5/adi-dev-tools.git",
     "directory": "packages/create-adi-app"
   },
   "homepage": "https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/create-adi-app#readme",

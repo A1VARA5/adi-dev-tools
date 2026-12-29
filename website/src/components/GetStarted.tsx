@@ -19,7 +19,7 @@ const STEPS = [
     n: '03',
     title: 'Deploy to ADI Testnet',
     desc: 'The Hardhat plugin injects ADI testnet automatically. No chain ID or RPC URL to configure.',
-    code: 'npx hardhat ignition deploy --network adi-testnet',
+    code: 'npm run deploy',
     note: null,
   },
   {

@@ -53,6 +53,7 @@ for (const [n, net] of Object.entries(nets)) {
   for (const [k, a] of Object.entries(sdk.ERC8004_REGISTRIES)) jobs.push(fact(`${n}: ERC-8004 ${k} registry is ${n === "mainnet" ? "" : "not "}deployed`, async () => is(await hasCode(net, a), n === "mainnet")));
   for (const m of ["eth_sendUserOperation", "eth_supportedEntryPoints"]) jobs.push(fact(`${n}: the RPC is not a bundler (${m})`, async () => is((await call(net, m)).error?.code, -32601)));
   jobs.push(fact(`${n}: finality methods answer`, async () => is(typeof (await call(net, "zks_getFinalityStatus")).result?.lastExecutedBlock, "number")));
+  jobs.push(fact(`${n}: the RPC knows the pending tag`, async () => is(!!(await call(net, "eth_getBlockByNumber", ["pending", false])).result, true)));
   // With no code there is nothing to call, so our docs tell people not to.
   for (const [k, a] of [["nonce holder", "0x8003"], ["contract deployer", "0x8006"]]) jobs.push(fact(`${n}: ${k} (${a}) has no code`, async () => is(await hasCode(net, "0x" + a.slice(2).padStart(40, "0")), false)));
   jobs.push(fact(`${n}: EIP-7702 works`, async () => {

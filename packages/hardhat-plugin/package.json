@@ -1,22 +1,31 @@
 {
   "name": "hardhat-adi-network",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Hardhat plugin that auto-injects ADI testnet and mainnet network configs",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "clean": "rimraf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
   },
-  "keywords": ["hardhat", "hardhat-plugin", "adi", "adi-chain", "adi-foundation"],
+  "keywords": [
+    "hardhat",
+    "hardhat-plugin",
+    "adi",
+    "adi-chain",
+    "adi-foundation"
+  ],
   "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/A1VARA5/adi-dev-tools",
+    "url": "git+https://github.com/A1VARA5/adi-dev-tools.git",
     "directory": "packages/hardhat-plugin"
   },
   "homepage": "https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/hardhat-plugin#readme",
@@ -24,7 +33,7 @@
     "url": "https://github.com/A1VARA5/adi-dev-tools/issues"
   },
   "dependencies": {
-    "@adi-devtools/sdk": "^0.1.0"
+    "@adi-devtools/sdk": "^0.2.0"
   },
   "devDependencies": {
     "hardhat": "^3.0.0",

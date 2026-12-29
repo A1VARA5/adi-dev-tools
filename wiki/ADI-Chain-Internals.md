@@ -32,7 +32,6 @@ What does NOT work:
 | Type-113 transactions (ZKSync native AA) | Rejected by chain | Use EIP-1559 (type 2) |
 | `customData` field on transactions | Ignored / rejected | Use plain transactions |
 | `zksync-ethers` in browser | Broken | CDN bundle is Node.js-only |
-| `eth_getBlockByTag("pending")` | Not supported | Do not use Hardhat Ignition directly |
 | `zks_getBaseTokenL1Address` | Not implemented | Other `zks_*` methods do work, the finality ones are worth knowing, see below |
 | Blobs (EIP-4844) | Not supported | |
 | Set-code transactions (EIP-7702) | **Work, both networks** | See [[EIP 7702]] |

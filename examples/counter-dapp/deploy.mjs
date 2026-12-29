@@ -1,8 +1,7 @@
 /**
  * Direct ethers.js deployment script for ADI Chain.
  *
- * Use this instead of `hardhat ignition deploy` — the ADI testnet RPC does
- * not support the `pending` block tag that Ignition's nonce-sync requires.
+ * Plain ethers, no Hardhat Ignition. This is the way that's tested on ADI.
  *
  * Usage:
  *   node deploy.mjs                            # deploys Counter.sol

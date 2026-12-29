@@ -143,7 +143,7 @@ forge script script/Counter.s.sol \
   --broadcast --private-key $TESTNET_PRIVATE_KEY
 ```
 
-> **Tip**: Always use `npm run deploy` (not `hardhat ignition deploy`) - the ADI testnet RPC does not support the `pending` block tag that Ignition requires for nonce syncing. The included `deploy.mjs` uses ethers.js directly and has no such limitation.
+> **Tip**: Always use `npm run deploy` (not `hardhat ignition deploy`) - it's the one I've tested on ADI.
 
 ### Serve the frontend
 
@@ -312,7 +312,7 @@ await checkAuthorizations(provider, hash);
 // [{ authority, delegate, applied: false, reason: "it was signed with nonce 0, the wallet needed 2062" }]
 ```
 
-That last line is a real transaction on testnet, [this one](https://explorer.ab.testnet.adifoundation.ai/tx/0xbb4b0e1d4b1fdba3d066de9a4bc2d69bf0151dc67f6017fd7a41f79ef20a8ab9). These functions are in SDK 0.2.0. If npm still gives you 0.1.0, build it from this repo.
+That last line is a real transaction on testnet, [this one](https://explorer.ab.testnet.adifoundation.ai/tx/0xbb4b0e1d4b1fdba3d066de9a4bc2d69bf0151dc67f6017fd7a41f79ef20a8ab9). These functions are in SDK 0.2.0.
 
 ---
 
@@ -462,7 +462,7 @@ const CONTRACT_ADDRESS = "0xYourVotingAddressHere";
 
 ### `hardhat ignition deploy` fails with `odd number of digits` or nonce error
 
-The ADI testnet RPC does not support the `pending` block tag that Hardhat Ignition uses for nonce sync. Use the included `deploy.mjs` script instead:
+In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardhat Ignition needs. It does now, but I haven't retried a full Ignition deploy, so `deploy.mjs` is the safe way. Use the included `deploy.mjs` script instead:
 
 ```bash
 npm run deploy                                              # Counter.sol
