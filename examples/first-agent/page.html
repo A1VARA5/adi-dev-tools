@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register an agent on ADI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3c6d6;color:#2a1020;font:18px/1.55 "Trebuchet MS","Gill Sans",Verdana,sans-serif}
+main{max-width:720px;margin:0 auto;padding:clamp(28px,7vw,80px) 20px}
+h1{font-size:clamp(2.2rem,7vw,3.8rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 18px;overflow-wrap:anywhere}
+p{margin:0 0 14px;max-width:60ch;overflow-wrap:anywhere}
+button{font:inherit;font-weight:700;cursor:pointer;padding:15px 28px;margin:14px 0 20px;border:0;border-radius:999px;background:#8f1246;color:#fff}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:3px solid #2a1020;outline-offset:3px}
+#say{font-weight:700;min-height:4em}
+a{color:#8f1246}
+</style>
+</head>
+<body>
+<main>
+<h1 id="name">Loading...</h1>
+<p id="about"></p>
+<p>This puts your agent on ADI's public registry. The wallet you use will own it, and everybody can see which wallet that is. You can't delete it later.</p>
+<button id="go" disabled>Connect wallet</button>
+<p id="say" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

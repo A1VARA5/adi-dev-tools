@@ -2,7 +2,8 @@
 //
 //   node agent.mjs check agent.json            is my file right?
 //   node agent.mjs register agent.json         try it for real, without sending anything
-//   node agent.mjs register agent.json --send  send it (costs real ADI, the registry is mainnet only)
+//   node agent.mjs page agent.json             register with MetaMask, no key in a file
+//   node agent.mjs register agent.json --send  send it with AGENT_KEY (costs real ADI, mainnet only)
 //   node agent.mjs who 0                       show an agent
 //   node agent.mjs count                       how many agents ADI has
 import { readFileSync } from "node:fs";
@@ -81,8 +82,13 @@ export async function rehearse(provider, uri, from = NOBODY) {
 
 export async function register(wallet, uri) {
   const c = registry(wallet);
-  const receipt = await (await c["register(string)"](uri)).wait();
-  const mine = receipt.logs.filter((l) => l.address.toLowerCase() === ERC8004_REGISTRIES.identity.toLowerCase()).map((l) => c.interface.parseLog(l)).find((l) => l?.name === "Registered" && l.args.owner === wallet.address);
+  return registered(await (await c["register(string)"](uri)).wait(), wallet.address);
+}
+
+/** Which agent came out of this transaction? */
+export function registered(receipt, owner) {
+  const c = registry();
+  const mine = receipt.logs.filter((l) => l.address.toLowerCase() === ERC8004_REGISTRIES.identity.toLowerCase()).map((l) => c.interface.parseLog(l)).find((l) => l?.name === "Registered" && l.args.owner.toLowerCase() === owner.toLowerCase());
   if (!mine) throw new Error(`Sent, but no agent came out of it. Look at ${ADI_MAINNET.explorerUrl}/tx/${receipt.hash}`);
   return { id: mine.args.agentId, tx: receipt.hash };
 }
@@ -103,7 +109,7 @@ async function main() {
     for (const s of Array.isArray(a.file.services) ? a.file.services : []) console.log(`${safe(s?.name)}: ${safe(s?.endpoint)}`);
     return console.log("Anyone can write anything in here. The registry proves who owns it, not that it's true.");
   }
-  if (!["check", "register"].includes(what) || !arg) { console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(0, 7).map((l) => l.slice(3)).join("\n")); process.exitCode = 1; return; }
+  if (!["check", "register", "page"].includes(what) || !arg) { console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(0, 8).map((l) => l.slice(3)).join("\n")); process.exitCode = 1; return; }
 
   const file = JSON.parse(readFileSync(arg, "utf8"));
   const { errors, notes } = check(file);
@@ -115,6 +121,11 @@ async function main() {
 
   if (o.url && !isUrl(o.url, "https:", "ipfs:")) throw new Error("--url has to be a full https or ipfs link");
   const uri = o.url ?? toUri(file);
+  if (what === "page") {
+    const { servePage } = await import("./page.mjs");
+    const { url } = await servePage({ provider, uri, file });
+    return console.log(`Open ${url} in the browser that has your wallet. Ctrl+C stops it.`);
+  }
   const wallet = process.env.AGENT_KEY ? new Wallet(process.env.AGENT_KEY, provider) : null;
   if (o.send && !wallet) throw new Error("Put AGENT_KEY in .env and run it with: node --env-file=.env agent.mjs register agent.json --send");
   const r = await rehearse(provider, uri, wallet?.address);

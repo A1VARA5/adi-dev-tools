@@ -3,8 +3,9 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { JsonRpcProvider, Wallet } from "ethers";
+import { JsonRpcProvider, Wallet, keccak256 } from "ethers";
 import { ERC8004_REGISTRIES, getADIProvider } from "@adi-devtools/sdk";
+import { servePage } from "../page.mjs";
 import { check, count, register, rehearse, toUri, who } from "../agent.mjs";
 
 const template = JSON.parse(readFileSync(new URL("../agent.json", import.meta.url)));
@@ -52,4 +53,19 @@ test("a stranger's broken or hosted file doesn't break anything", async () => {
   assert.match((await who(chain, broken.id)).problem, /isn't readable/);
   const hosted = await register(wallet, "https://weather.adi/agent.json");
   assert.match((await who(chain, hosted.id)).problem, /hosted/);
+});
+
+test("the page hands the wallet the right transaction and finds the new agent", async () => {
+  const { url, server } = await servePage({ provider: chain, uri: toUri(good), file: good, port: 0 });
+  const get = async (p) => (await fetch(url + p)).json();
+  const plan = await get(`plan?from=${wallet.address}`);
+  assert.equal(plan.tx.to, ERC8004_REGISTRIES.identity);
+  assert.equal(plan.enough, true);
+  assert.equal((await get(`plan?from=${Wallet.createRandom().address}`)).enough, false);
+  assert.equal((await get(`result?tx=${keccak256("0x01")}&from=${wallet.address}`)).waiting, true);
+  const sent = await (await wallet.sendTransaction({ to: plan.tx.to, data: plan.tx.data })).wait();
+  const done = await get(`result?tx=${sent.hash}&from=${wallet.address}`);
+  assert.equal(done.id, plan.id);
+  assert.deepEqual((await who(chain, done.id)).file, good);
+  server.close();
 });

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship or Wait: did you really get paid on ADI?</title>
+<meta name="description" content="Paste an ADI payment. Ship or Wait checks who got paid, how much, and if it's final on Ethereum. For people and for AI agents.">
+<meta property="og:title" content="Ship or Wait">
+<meta property="og:description" content="Did you really get paid on ADI? The cat sleeps until it's final.">
+<meta property="og:image" content="https://ship-or-wait.vercel.app/agent.jpg">
+<link rel="icon" href="agent.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="top">
+<div>
+<h1>Don't wake the cat until the money's final.</h1>
+<p>A payment on ADI can say success and still not be final, or go to somebody else. Paste it here and you get one answer: ship, wait or no.</p>
+</div>
+<img src="cat.webp" alt="A porcelain cat, white and orange, curled up asleep" width="1000" height="494">
+</section>
+<section class="ask">
+<form id="f">
+<label for="tx">Transaction hash</label>
+<input id="tx" name="tx" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x...">
+<label for="to">Who should've been paid</label>
+<input id="to" name="to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x...">
+<div class="two">
+<div><label for="amount">How much</label><input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="12.50"></div>
+<div><label for="token">In what</label><select id="token" name="token"><option value="">USDC</option><option value="ADI">ADI</option></select></div>
+</div>
+<div class="go"><button id="go">Ship or wait?</button><button type="button" id="example" class="quiet">Try a real payment</button></div>
+</form>
+<div id="out" role="status" aria-live="polite"><p class="soft">The answer shows up here.</p></div>
+</section>
+<section class="ai">
+<h2>Give it to your AI agent</h2>
+<p>It's an MCP server, so your agent can ask before it hands anything over. No key, no signup, it only reads.</p>
+<pre tabindex="0"><code>{
+  "mcpServers": {
+    "ship-or-wait": { "type": "http", "url": "https://ship-or-wait.vercel.app/mcp" }
+  }
+}</code></pre>
+<p>Or ask it from any code: <code>GET /check?tx=0x...&amp;to=0x...&amp;amount=12.50</code></p>
+</section>
+<footer>
+<p>It asks ADI's public node and doesn't save what you check. It can't tell you if a token is worth anything, and nobody has audited it. Not made by the ADI Foundation.</p>
+<p>Made by MANIFESTA: <a href="https://x.com/MAN1FE5TA">X</a>, <a href="https://t.me/a1vara5">Telegram</a>, <a href="https://github.com/A1VARA5/adi-dev-tools/tree/main/apps/ship-or-wait">code</a>. Cat: <a href="https://clevelandart.org/art/1964.255">Cleveland Museum of Art</a>, CC0.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

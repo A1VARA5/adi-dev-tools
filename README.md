@@ -12,7 +12,9 @@ The missing developer ecosystem for [ADI Chain](https://docs.adi.foundation) - a
 
 SDK, Hardhat plugin, starter app, contract templates and six examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
 
-**New: [ADI Check](https://a1vara5.github.io/adi-dev-tools/)**, paste a transaction or a wallet and see if it's really final, and whose code runs in it.
+**New: [Ship or Wait](https://ship-or-wait.vercel.app)**, an AI agent that tells you if you really got paid on ADI. Use the page, or [give it to your own agent](apps/ship-or-wait).
+
+**[ADI Check](https://a1vara5.github.io/adi-dev-tools/)**, paste a transaction or a wallet and see if it's really final, and whose code runs in it.
 
 Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, message me: [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).
 

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "check": "node agent.mjs check agent.json",
+    "page": "node agent.mjs page agent.json",
     "test": "node --test --test-force-exit test/*.test.mjs"
   },
   "dependencies": {

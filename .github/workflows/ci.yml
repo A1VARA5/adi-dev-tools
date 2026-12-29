@@ -8,15 +8,15 @@ on:
 
 jobs:
   examples:
-    name: Example ${{ matrix.example }}
+    name: ${{ matrix.example }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        example: [pay-without-adi, ship-when-final, first-agent]
+        example: [examples/pay-without-adi, examples/ship-when-final, examples/first-agent, apps/ship-or-wait]
     defaults:
       run:
-        working-directory: examples/${{ matrix.example }}
+        working-directory: ${{ matrix.example }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -24,6 +24,14 @@ That needs no wallet and no ADI.
 The registry is only on mainnet, so this costs real ADI. Use a new wallet with a little in it.
 
 ```bash
+node agent.mjs page agent.json
+```
+
+It opens a page on your own computer. You press Register and confirm in MetaMask, so your key never leaves the wallet.
+
+On a server with no browser, use a key instead:
+
+```bash
 cp .env.example .env     # put in AGENT_KEY
 node --env-file=.env agent.mjs register agent.json --send
 ```
