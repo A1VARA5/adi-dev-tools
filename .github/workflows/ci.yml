@@ -7,6 +7,24 @@ on:
     branches: [main]
 
 jobs:
+  examples:
+    name: Example ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [pay-without-adi, ship-when-final, first-agent]
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
   build:
     name: Build & Lint
     runs-on: ubuntu-latest

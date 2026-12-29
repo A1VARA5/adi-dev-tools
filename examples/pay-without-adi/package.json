@@ -1,0 +1,20 @@
+{
+  "name": "pay-without-adi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Take a USDC payment on ADI from somebody who has no ADI for the fee",
+  "type": "module",
+  "scripts": {
+    "deploy": "node --env-file=.env deploy.mjs",
+    "start": "node --env-file=.env server.mjs",
+    "test": "node --test --test-force-exit test/*.test.mjs"
+  },
+  "dependencies": {
+    "@adi-devtools/sdk": "^0.2.2",
+    "ethers": "^6.14.0"
+  },
+  "devDependencies": {
+    "hardhat": "^3.1.5",
+    "solc": "0.8.24"
+  }
+}

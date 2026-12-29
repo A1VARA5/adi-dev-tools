@@ -1,0 +1,15 @@
+{
+  "name": "ship-when-final",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tells your shop or bot when money on ADI is really final",
+  "type": "module",
+  "scripts": {
+    "start": "node watch.mjs",
+    "test": "node --test --test-force-exit test/*.test.mjs"
+  },
+  "dependencies": {
+    "@adi-devtools/sdk": "^0.2.2",
+    "ethers": "^6.14.0"
+  }
+}

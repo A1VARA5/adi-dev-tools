@@ -1,6 +1,12 @@
 # Examples
 
-Six complete, deployable dApps in `examples/`. Each has a Foundry or Hardhat project, a single-file HTML frontend (ethers@6, no bundler), and a `README.md` with deploy instructions.
+Nine examples in `examples/`. Start with these three, they solve things every ADI project runs into:
+
+- [pay-without-adi](https://github.com/A1VARA5/adi-dev-tools/tree/main/examples/pay-without-adi): take a USDC payment from somebody who has no ADI. They sign, you pay the fee.
+- [ship-when-final](https://github.com/A1VARA5/adi-dev-tools/tree/main/examples/ship-when-final): tells your shop or bot when a payment is final on Ethereum. No key needed.
+- [first-agent](https://github.com/A1VARA5/adi-dev-tools/tree/main/examples/first-agent): check your AI agent's file and register it on ERC-8004. Try it for free before you send.
+
+The other six are complete, deployable dApps. Each has a Foundry or Hardhat project, a single-file HTML frontend (ethers@6, no bundler), and a `README.md` with deploy instructions.
 
 ---
 

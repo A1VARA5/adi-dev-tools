@@ -54,3 +54,6 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# examples/ship-when-final remembers where it was
+examples/ship-when-final/state-*.json

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay without ADI</title>
+<style>
+:root{--bg:#ffd447;--ink:#20183d;--paper:#fff;--soft:#5d5676;--go:#4a22d4;--ok:#0b6a45;--bad:#b3192e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Trebuchet MS","Gill Sans","Gill Sans MT",Verdana,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:clamp(28px,6vw,80px) clamp(18px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:clamp(32px,6vw,80px);align-items:start}
+h1{font-size:clamp(2.3rem,6vw,4.4rem);line-height:1;letter-spacing:-.035em;margin:0 0 20px;text-wrap:balance}
+p{max-width:52ch;margin:0 0 16px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;padding:14px 26px;border:2px solid var(--ink);background:transparent;color:var(--ink)}
+button.go{background:var(--go);border-color:var(--go);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.small{font-size:16px}
+#slip{background:var(--paper);padding:30px 26px 44px;filter:drop-shadow(0 14px 0 rgba(32,24,61,.13));clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),95% 100%,90% calc(100% - 12px),85% 100%,80% calc(100% - 12px),75% 100%,70% calc(100% - 12px),65% 100%,60% calc(100% - 12px),55% 100%,50% calc(100% - 12px),45% 100%,40% calc(100% - 12px),35% 100%,30% calc(100% - 12px),25% 100%,20% calc(100% - 12px),15% 100%,10% calc(100% - 12px),5% 100%,0 calc(100% - 12px))}
+h2{margin:0 0 14px;font-size:1.5rem;letter-spacing:-.02em}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
+dt{color:var(--soft)}
+dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#say{border-top:2px dashed #cfcadd;margin:20px 0 0;padding-top:18px;min-height:5.2em}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+a{color:var(--go)}
+@media(max-width:780px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>You've got no ADI. Buy it anyway.</h1>
+<p>Normally you need ADI for the fee before you can spend a single dollar. Here you sign the payment, the shop sends it and pays the fee.</p>
+<div class="row">
+<button id="demo" class="go" hidden>Give me a test wallet</button>
+<button id="connect">Use my own wallet</button>
+</div>
+<div class="row"><button id="buy" class="go" disabled>Buy one sticker for 1 dollar</button></div>
+<p class="small" id="note">Pick a wallet first.</p>
+</section>
+<section id="slip" aria-label="Receipt">
+<h2>Receipt</h2>
+<dl>
+<dt>Wallet</dt><dd id="who">none yet</dd>
+<dt>Your ADI</dt><dd id="adi">0</dd>
+<dt>Your dollars</dt><dd id="usd">0.00</dd>
+<dt>Fee you paid</dt><dd id="fee">0</dd>
+</dl>
+<div id="say" role="status" aria-live="polite">Nothing bought yet.</div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

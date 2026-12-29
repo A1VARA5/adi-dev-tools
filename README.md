@@ -35,6 +35,9 @@ Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, mess
 
 | Example | Stack | Description |
 |---|---|---|
+| [`examples/pay-without-adi`](examples/pay-without-adi) | Node + HTML | Take a USDC payment from somebody who has no ADI. They sign, you pay the fee |
+| [`examples/ship-when-final`](examples/ship-when-final) | Node | Tells your shop or bot when a payment is final on Ethereum, with signed webhooks. No key needed |
+| [`examples/first-agent`](examples/first-agent) | Node | Check your AI agent's file and register it on ERC-8004. Try it for free before you send |
 | [`examples/counter-dapp`](examples/counter-dapp) | Hardhat + HTML | Simple on-chain counter - increment, set value, read state |
 | [`examples/voting-dapp`](examples/voting-dapp) | Foundry + HTML | Production-ready voting dApp - proposals, vote counts, progress bars, single vote per wallet |
 | [`examples/gasless-voting-dapp`](examples/gasless-voting-dapp) | Foundry + HTML | Voting dApp + `GaslessPaymaster.sol` reference contract - **paymaster is not active on current ADI Chain OS**, included for future protocol support |
@@ -42,7 +45,7 @@ Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, mess
 | [`examples/simple-dao`](examples/simple-dao) | Foundry + HTML | On-chain DAO - join, create proposals, vote FOR/AGAINST, finalize results, execute treasury releases |
 | [`examples/token-faucet`](examples/token-faucet) | Foundry + HTML | Testnet ADI faucet - claim tokens with a cooldown timer, live claims history, owner panel |
 
-All examples include a single-file HTML frontend (ethers.js from CDN) that connects to MetaMask - no build step, no bundler.
+The first three have tests you can run with `npm test`. The other six come with a single-file HTML frontend (ethers.js from CDN) that connects to MetaMask - no build step, no bundler.
 
 ---
 
@@ -406,6 +409,9 @@ adi-dev-tools/
 |           +-- hardhat/   (copied into new Hardhat projects)
 |           +-- foundry/   (copied into new Foundry projects)
 +-- examples/
+|   +-- pay-without-adi/       (USDC payments, the shop pays the fee)
+|   +-- ship-when-final/       (watches payments until they are final)
+|   +-- first-agent/           (check and register an ERC-8004 agent)
 |   +-- counter-dapp/          (Hardhat + Counter + HTML frontend)
 |   +-- voting-dapp/           (Foundry + Voting + HTML frontend)
 |   +-- gasless-voting-dapp/   (Foundry + paymaster reference contract + HTML frontend)

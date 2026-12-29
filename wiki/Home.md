@@ -67,8 +67,8 @@ All planned tooling is complete and published. ADI Chain mainnet launched March 
 |---|---|
 | `@adi-devtools/sdk` | ✅ Published |
 | `hardhat-adi-network` | ✅ Published |
-| `@adi-devtools/contracts` v0.1.3 | ✅ Published |
-| `create-adi-app` v0.1.17 | ✅ Published |
+| `@adi-devtools/contracts` v0.1.5 | ✅ Published |
+| `create-adi-app` v0.1.19 | ✅ Published |
 | `examples/counter-dapp` | ✅ Live on testnet |
 | `examples/voting-dapp` | ✅ Live on testnet |
 | `examples/gasless-voting-dapp` | ✅ Live on testnet |

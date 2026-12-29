@@ -1,0 +1,12 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Change my name",
+  "description": "Say what your agent does and what it costs, in words a person would use.",
+  "image": "https://example.com/agent.png",
+  "services": [
+    { "name": "MCP", "endpoint": "https://example.com/mcp", "version": "2025-06-18" }
+  ],
+  "x402Support": false,
+  "active": true,
+  "supportedTrust": ["reputation"]
+}
