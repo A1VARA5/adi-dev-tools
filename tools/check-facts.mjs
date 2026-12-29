@@ -1,0 +1,87 @@
+// Checks what this repo says about ADI Chain against ADI Chain.
+//
+//   pnpm facts
+//
+// Read only. It needs no key and spends nothing: the EIP-7702 check signs with a wallet it makes
+// up on the spot and asks the node to simulate the call.
+// Exit 0: all true today. 1: something we say is wrong. 2: the network didn't answer, so not checked.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import * as sdk from "../packages/sdk/dist/index.js";
+const { Wallet } = createRequire(new URL("../packages/sdk/package.json", import.meta.url))("ethers");
+
+const results = [];
+const call = async (net, method, params = []) => {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(net.rpcUrl, {
+        method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+      if (r.status === 429 || r.status >= 500) throw new Error("http " + r.status);
+      return await r.json();
+    } catch (e) {
+      if (i === 2) throw new Offline(`${method}: ${e.message}`);
+      await new Promise((ok) => setTimeout(ok, 1000 * (i + 1)));
+    }
+  }
+};
+class Offline extends Error {}
+const fact = async (name, test) => {
+  try {
+    const got = await test();
+    results.push([got === true ? "TRUE" : "WRONG", name, got === true ? "" : got]);
+  } catch (e) {
+    results.push([e instanceof Offline ? "NO ANSWER" : "WRONG", name, e.message]);
+  }
+};
+const is = (got, want) => (got === want ? true : `got ${JSON.stringify(got)}, we say ${JSON.stringify(want)}`);
+const hasCode = async (net, a) => { const r = await call(net, "eth_getCode", [a, "latest"]); return r.result?.length > 2; };
+const text = (hex) => Buffer.from(hex.slice(2), "hex").toString().replace(/[^\x21-\x7e]/g, "");
+
+const nets = { mainnet: sdk.ADI_MAINNET, testnet: sdk.ADI_TESTNET };
+const jobs = [];
+for (const [n, net] of Object.entries(nets)) {
+  jobs.push(fact(`${n}: chain id is ${net.chainId}`, async () => is(Number((await call(net, "eth_chainId")).result), net.chainId)));
+  jobs.push(fact(`${n}: hex chain id matches`, async () => is(Number(net.chainIdHex), net.chainId)));
+  for (const [k, a] of Object.entries(sdk.AA_ENTRY_POINTS)) jobs.push(fact(`${n}: EntryPoint ${k} is deployed`, async () => is(await hasCode(net, a), true)));
+  for (const [k, a] of Object.entries(sdk.L2_CONTRACTS)) {
+    const want = n === "mainnet" || !["ddsc", "usdc"].includes(k);
+    jobs.push(fact(`${n}: ${k} is ${want ? "" : "not "}deployed`, async () => is(await hasCode(net, a), want)));
+  }
+  for (const [k, a] of Object.entries(sdk.ERC8004_REGISTRIES)) jobs.push(fact(`${n}: ERC-8004 ${k} registry is ${n === "mainnet" ? "" : "not "}deployed`, async () => is(await hasCode(net, a), n === "mainnet")));
+  for (const m of ["eth_sendUserOperation", "eth_supportedEntryPoints"]) jobs.push(fact(`${n}: the RPC is not a bundler (${m})`, async () => is((await call(net, m)).error?.code, -32601)));
+  jobs.push(fact(`${n}: finality methods answer`, async () => is(typeof (await call(net, "zks_getFinalityStatus")).result?.lastExecutedBlock, "number")));
+  // With no code there is nothing to call, so our docs tell people not to.
+  for (const [k, a] of [["nonce holder", "0x8003"], ["contract deployer", "0x8006"]]) jobs.push(fact(`${n}: ${k} (${a}) has no code`, async () => is(await hasCode(net, "0x" + a.slice(2).padStart(40, "0")), false)));
+  jobs.push(fact(`${n}: EIP-7702 works`, async () => {
+    const w = Wallet.createRandom(), address = sdk.L2_CONTRACTS.multicall3;
+    const a = await w.authorize({ address, nonce: 0, chainId: net.chainId });
+    const tx = { from: "0x1111111111111111111111111111111111111111", to: w.address, data: "0x3408e470" }; // getChainId()
+    const hex = (x) => "0x" + BigInt(x).toString(16);
+    const authorizationList = [{ address, nonce: "0x0", chainId: hex(net.chainId), yParity: hex(a.signature.yParity), r: hex(a.signature.r), s: hex(a.signature.s) }];
+    const plain = await call(net, "eth_call", [tx, "latest"]);
+    const delegated = await call(net, "eth_call", [{ ...tx, authorizationList }, "latest"]);
+    if (plain.result !== "0x") return `an empty wallet answered ${JSON.stringify(plain)}`;
+    return delegated.result ? is(Number(delegated.result), net.chainId) : `the delegated call answered ${JSON.stringify(delegated)}`;
+  }));
+}
+for (const [k, a, want] of [["ddsc", sdk.L2_CONTRACTS.ddsc, "DDSC"], ["usdc", sdk.L2_CONTRACTS.usdc, "USDC.e"], ["wadi", sdk.L2_CONTRACTS.wadi, "WADI"]])
+  jobs.push(fact(`mainnet: ${k} calls itself ${want}`, async () => { const s = text((await call(nets.mainnet, "eth_call", [{ to: a, data: "0x95d89b41" }, "latest"])).result ?? "0x"); return s.endsWith(want) ? true : `it says ${s}`; }));
+
+// Every ADI address in the docs, the site and the code has to exist.
+const files = execFileSync("git", ["ls-files", "*.md", "*.ts", "*.tsx", "*.mjs", "*.html", "*.sol", "*.toml", "*.js"], { encoding: "utf8" }).trim().split("\n");
+const hosts = new Map();
+for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+\.(?:adifoundation\.ai|adi\.foundation))/g)) hosts.set(m[1], (hosts.get(m[1]) ?? new Set()).add(f));
+for (const [h, where] of hosts) jobs.push(fact(`link: ${h} exists`, async () => {
+  const { lookup } = await import("node:dns/promises");
+  try { await lookup(h); return true; } catch (e) { if (e.code === "ENOTFOUND") return `no such address, used in ${[...where].join(", ")}`; throw new Offline(e.message); }
+}));
+
+await Promise.all(jobs);
+results.sort((a, b) => a[1].localeCompare(b[1]));
+for (const [s, name, why] of results) console.log(s.padEnd(10), name, why && `\n           ${why}`);
+const n = (s) => results.filter((r) => r[0] === s).length;
+console.log(`\n${n("TRUE")} true, ${n("WRONG")} wrong, ${n("NO ANSWER")} not checked. ${new Date().toISOString().slice(0, 16)} UTC`);
+process.exitCode = n("WRONG") ? 1 : n("NO ANSWER") ? 2 : 0;

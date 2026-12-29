@@ -33,6 +33,15 @@ jobs:
       - name: Build @adi-devtools/sdk
         run: pnpm --filter @adi-devtools/sdk build
 
+      - name: Test @adi-devtools/sdk
+        run: pnpm --filter @adi-devtools/sdk test
+
+      - name: Compile every contract
+        run: pnpm check:contracts
+
+      - name: Check the built ADI Check page matches its source
+        run: pnpm build:check && git diff --exit-code apps/adi-check/main.js
+
       - name: Build hardhat-adi-network
         run: pnpm --filter hardhat-adi-network build
 
