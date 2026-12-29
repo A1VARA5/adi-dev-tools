@@ -10,9 +10,10 @@ export interface ProjectAnswers {
 interface PromptInput {
   projectName?: string;
   template?: string;
+  testnetOnly?: boolean;
 }
 
-export async function runPrompts(input: PromptInput = {}): Promise<ProjectAnswers> {
+export function questionsFor(input: PromptInput): prompts.PromptObject[] {
   const questions: prompts.PromptObject[] = [];
 
   if (!input.projectName) {
@@ -47,8 +48,8 @@ export async function runPrompts(input: PromptInput = {}): Promise<ProjectAnswer
     });
   }
 
-  questions.push(
-    {
+  if (!input.testnetOnly) {
+    questions.push({
       type: "select",
       name: "network",
       message: "Networks to configure:",
@@ -57,16 +58,21 @@ export async function runPrompts(input: PromptInput = {}): Promise<ProjectAnswer
         { title: "Testnet + Mainnet", value: "both" },
       ],
       initial: 0,
-    },
-    {
-      type: "confirm",
-      name: "includeVotingExample",
-      message: "Include a Voting contract example?",
-      initial: true,
-    }
-  );
+    });
+  }
 
-  const answers = await prompts(questions, {
+  questions.push({
+    type: "confirm",
+    name: "includeVotingExample",
+    message: "Include a Voting contract example?",
+    initial: true,
+  });
+
+  return questions;
+}
+
+export async function runPrompts(input: PromptInput = {}): Promise<ProjectAnswers> {
+  const answers = await prompts(questionsFor(input), {
     onCancel: () => {
       console.log("\nCancelled.");
       process.exit(0);
@@ -77,6 +83,6 @@ export async function runPrompts(input: PromptInput = {}): Promise<ProjectAnswer
     projectName: input.projectName || answers.projectName,
     template: ((input.template || answers.template) as "hardhat" | "foundry"),
     includeVotingExample: answers.includeVotingExample,
-    network: answers.network,
+    network: input.testnetOnly ? "testnet" : answers.network,
   };
 }

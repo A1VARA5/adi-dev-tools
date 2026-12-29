@@ -11,9 +11,11 @@
     "build": "tsc && node scripts/add-shebang.js",
     "clean": "rimraf dist",
     "lint": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
     "dev": "ts-node src/index.ts"
   },
   "keywords": ["adi", "adi-chain", "create-app", "scaffold", "cli", "zkrollup"],
+  "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -42,6 +42,13 @@ export async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
     await fs.copy(envExample, envFile);
   }
 
+  // npm drops .gitignore files from packages, so it can't be part of the template.
+  // It has to exist before the first commit, .env is where the private key goes.
+  await fs.writeFile(
+    path.join(outputDir, ".gitignore"),
+    [".env", ".env.*", "!.env.example", "node_modules/", "artifacts/", "cache/", "out/", "broadcast/", ""].join("\n")
+  );
+
   // 5. For Foundry projects, initialise a git repo so `forge install` works
   if (template === "foundry") {
     try {
