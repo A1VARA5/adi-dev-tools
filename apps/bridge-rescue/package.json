@@ -1,0 +1,13 @@
+{
+  "name": "bridge-rescue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds ADI nobody claimed from the bridge and sends it to the people it belongs to",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "ethers": "^6.14.0"
+  }
+}

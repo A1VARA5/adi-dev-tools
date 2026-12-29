@@ -2,11 +2,11 @@
 import { ADI_MAINNET, L1_TOKEN_CONTRACTS } from "@adi-devtools/sdk";
 
 const DIAMOND = "0x0583ef2b6416cb7b287406438b940e4d99680c5b"; // ADI on Ethereum
-const NULLIFIER = "0x5E5a72077dFB354Dfe61200b8f31fa491F9B9Cea"; // knows which withdrawals were claimed
-const MESSENGER = "0x0000000000000000000000000000000000008008", BASE = "0x000000000000000000000000000000000000800a", ROUTER = "0x0000000000000000000000000000000000010003";
+export const NULLIFIER = "0x5E5a72077dFB354Dfe61200b8f31fa491F9B9Cea"; // knows which withdrawals were claimed
+export const MESSENGER = "0x0000000000000000000000000000000000008008", BASE = "0x000000000000000000000000000000000000800a", ROUTER = "0x0000000000000000000000000000000000010003";
 const NEW_DEPOSIT = "0x4531cd5795773d7101c17bdeb9f5ab7f47d7056017506f937083be5d6e77a382";
-const MESSAGE = "0x3a36e47291f4201faf137fab081d92295bce2d53be2c6ca68ba82c7faa9ce241";
-const WITHDRAWAL = "0x2717ead6b9200dd235aad468c9809ea400fe33ac69b5bfaa6d3e90fc922b6398";
+export const MESSAGE = "0x3a36e47291f4201faf137fab081d92295bce2d53be2c6ca68ba82c7faa9ce241";
+export const WITHDRAWAL = "0x2717ead6b9200dd235aad468c9809ea400fe33ac69b5bfaa6d3e90fc922b6398";
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const ALIAS = 0x1111000000000000000000000000000000001111n;
 const BRIDGE = "https://bridge.adifoundation.ai";
@@ -40,7 +40,7 @@ async function ask(urls, calls) {
 export const live = { adi: (...calls) => ask([ADI_MAINNET.rpcUrl], calls), eth: (...calls) => ask(ETHEREUM, calls) };
 
 /** Reads the amount and the receiver out of a withdrawal message. Null if it isn't plain ADI. */
-function readMessage(log) {
+export function readMessage(log) {
   const m = log.data.slice(2 + 128); // skip offset and length
   if (!same("0x" + log.topics[1].slice(26), BASE) || !m.startsWith("6c0960f9")) return null;
   return { to: "0x" + m.slice(8, 48), amount: BigInt("0x" + m.slice(48, 112)) };

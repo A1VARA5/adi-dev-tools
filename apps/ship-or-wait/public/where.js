@@ -11,6 +11,7 @@ function show(a) {
     for (const n of a.next) { const li = document.createElement("li"); li.textContent = n; ul.append(li); }
     parts.push(ul);
   }
+  if (a.answer === "claim_it") { const w = document.createElement("p"), l = document.createElement("a"); l.href = "https://bridge-rescue.vercel.app"; l.rel = "noreferrer"; l.textContent = "Or send it with Bridge Rescue"; w.append(l); parts.push(w); }
   if (a.explorer) { const w = document.createElement("p"), l = document.createElement("a"); l.href = a.explorer; l.rel = "noreferrer"; l.textContent = "See it in the explorer"; w.append(l); parts.push(w); }
   $("out").className = GOOD.includes(a.answer) ? "ship" : BAD.includes(a.answer) ? "no" : "wait";
   $("out").replaceChildren(...parts);
