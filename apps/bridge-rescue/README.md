@@ -2,6 +2,8 @@
 
 When you move ADI back to Ethereum it doesn't arrive by itself, you have to come back and claim it. On 29 December 2026 there were 22 withdrawals nobody had claimed, 9.12 ADI together. Most of them had been waiting since July.
 
+I sent all 22 to their owners the same day: [7 ADI to one wallet](https://etherscan.io/tx/0xfd11a90e815a1a0ba32e25a2f920f3cc5698d2f3fd217f7e72643b10adc4eafe), then [2.12 ADI to the other 21](https://etherscan.io/tx/0x01908098f54e123fac9f001a26e43b9dfa84e8fad214fc3ac92391a2b9841940). The page keeps looking for new ones.
+
 Anyone can claim them for the owner, so this page does that: https://bridge-rescue.vercel.app
 
 The ADI always goes to the wallet that was picked when it left ADI Chain. Whoever presses the button pays the Ethereum fee and gets nothing.
