@@ -1,10 +1,29 @@
-# Bridge Rescue
+# Bridge Watch
+
+Is ADI's bridge working right now? https://adi-bridge-watch.vercel.app
+
+I built it because the bridge was broken for almost a month and I didn't see anybody say it. Since 3 December 2026 a deposit needs about 381,600 gas and ADI's bridge page sends 300,000. I read every ADI deposit from September to 29 December. Before that day all 96 worked, after it all 31 with 300,000 failed. [I told ADI](https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/issues/29).
+
+## How it knows
+
+It doesn't ping a website. It takes the deposits people really made on Ethereum in the last 14 days and looks what happened to each one on ADI Chain. For the way back it looks when ADI last proved something to Ethereum.
+
+- Failing: the newest deposit failed.
+- Not always: the newest worked, but one of the two before it failed.
+- Working: the last three worked, or all there are.
+- Can't tell: nobody used it in 14 days. That's not the same as working.
+
+The answer is also at `https://ship-or-wait.vercel.app/bridge` if you want it in your own app.
+
+[`watch.mjs`](watch.mjs) runs every hour on GitHub. It opens an issue in this repo when the bridge breaks and closes it when it works again, so watch the repo if you want to know too.
+
+## Forgotten ADI
 
 When you move ADI back to Ethereum it doesn't arrive by itself, you have to come back and claim it. On 29 December 2026 there were 22 withdrawals nobody had claimed, 9.12 ADI together. Most of them had been waiting since July.
 
 I sent all 22 to their owners the same day: [7 ADI to one wallet](https://etherscan.io/tx/0xfd11a90e815a1a0ba32e25a2f920f3cc5698d2f3fd217f7e72643b10adc4eafe), then [2.12 ADI to the other 21](https://etherscan.io/tx/0x01908098f54e123fac9f001a26e43b9dfa84e8fad214fc3ac92391a2b9841940). The page keeps looking for new ones.
 
-Anyone can claim them for the owner, so this page does that: https://bridge-rescue.vercel.app
+Anyone can claim them for the owner, so the page does that too.
 
 The ADI always goes to the wallet that was picked when it left ADI Chain. Whoever presses the button pays the Ethereum fee and gets nothing.
 
@@ -23,8 +42,9 @@ The list comes from [ship-or-wait](../ship-or-wait) at `/forgotten`. It reads th
 
 ## What it can't do
 
-- It only sees plain ADI, not other tokens.
-- ADI's node doesn't give a proof for 6 old withdrawals, so I can't tell if those were claimed.
+- The forgotten list only has plain ADI, not other tokens.
+- ADI's node doesn't give a proof for the 6 oldest withdrawals, so they're never on the list. I checked those by hand on 29 December and all 6 were paid.
+- ADI gets about one deposit a day, so if the bridge breaks I only see it after somebody used it.
 - It trusts public nodes for the list. Your wallet and the bridge contract still check every claim themselves.
 - Nobody has audited it.
 

@@ -24,7 +24,7 @@ It follows the money both ways and tells you which wallet it's in and what to do
 
 With a wallet it also looks for ADI you took off the chain and never claimed on Ethereum. The bridge doesn't pay that out by itself.
 
-The list of everybody's unclaimed ADI is at `GET /forgotten`, with the call that pays each one out. [Bridge Rescue](../bridge-rescue) uses it to send people their money.
+The list of everybody's unclaimed ADI is at `GET /forgotten`, with the call that pays each one out. `GET /bridge` says if the bridge works right now and what happened to every deposit in the last 14 days. [Bridge Watch](../bridge-watch) uses both.
 
 ## Give it to your agent
 
@@ -69,6 +69,6 @@ npm test
 npx vercel deploy
 ```
 
-The logic is in [`lib/check.mjs`](lib/check.mjs), [`lib/where.mjs`](lib/where.mjs) and [`lib/forgotten.mjs`](lib/forgotten.mjs). The agent's own file is [`public/agent.json`](public/agent.json), registered with [first-agent](../../examples/first-agent).
+The logic is in [`lib/check.mjs`](lib/check.mjs), [`lib/where.mjs`](lib/where.mjs), [`lib/bridge.mjs`](lib/bridge.mjs) and [`lib/forgotten.mjs`](lib/forgotten.mjs). The agent's own file is [`public/agent.json`](public/agent.json), registered with [first-agent](../../examples/first-agent).
 
 Cat: [Sleeping Cat](https://clevelandart.org/art/1964.255), Cleveland Museum of Art, CC0. Made by MANIFESTA, not by the ADI Foundation.

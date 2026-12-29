@@ -1,10 +1,10 @@
 // "Where's my ADI?" Follows money over ADI's bridge, both ways. Read only.
 import { ADI_MAINNET, L1_TOKEN_CONTRACTS } from "@adi-devtools/sdk";
 
-const DIAMOND = "0x0583ef2b6416cb7b287406438b940e4d99680c5b"; // ADI on Ethereum
+export const DIAMOND = "0x0583ef2b6416cb7b287406438b940e4d99680c5b"; // ADI on Ethereum
 export const NULLIFIER = "0x5E5a72077dFB354Dfe61200b8f31fa491F9B9Cea"; // knows which withdrawals were claimed
 export const MESSENGER = "0x0000000000000000000000000000000000008008", BASE = "0x000000000000000000000000000000000000800a", ROUTER = "0x0000000000000000000000000000000000010003";
-const NEW_DEPOSIT = "0x4531cd5795773d7101c17bdeb9f5ab7f47d7056017506f937083be5d6e77a382";
+export const NEW_DEPOSIT = "0x4531cd5795773d7101c17bdeb9f5ab7f47d7056017506f937083be5d6e77a382";
 export const MESSAGE = "0x3a36e47291f4201faf137fab081d92295bce2d53be2c6ca68ba82c7faa9ce241";
 export const WITHDRAWAL = "0x2717ead6b9200dd235aad468c9809ea400fe33ac69b5bfaa6d3e90fc922b6398";
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
@@ -20,16 +20,16 @@ export const adi = (wei) => { const s = BigInt(wei).toString().padStart(19, "0")
 const nice = (wei) => { const [a, b = ""] = adi(wei).split("."); const cut = b.slice(0, 4).replace(/0+$/, ""); return BigInt(wei) > 0n && a === "0" && !cut ? "less than 0.0001 ADI" : `${a}${cut ? `.${cut}` : ""} ADI`; };
 
 const ETHEREUM = ["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org"];
-async function post(url, body) {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(8_000) });
+async function post(url, body, wait) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(wait) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
 /** Sends all calls in one request. Every call has to work, or it throws. */
-async function ask(urls, calls) {
+export async function ask(urls, calls, wait = 8_000) {
   let last;
   for (const url of urls) try {
-    const answers = [].concat(await post(url, calls.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params }))));
+    const answers = [].concat(await post(url, calls.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params })), wait));
     const out = [];
     for (const a of answers) { if (a.error || a.id == null) throw new Error(a.error?.message ?? "bad answer"); out[a.id] = a.result; }
     if (answers.length !== calls.length) throw new Error("half an answer");

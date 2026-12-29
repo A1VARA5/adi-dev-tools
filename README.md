@@ -17,7 +17,7 @@ SDK, Hardhat plugin, starter app, a project checker, contract templates and nine
 
 **New: [Where's my ADI?](https://ship-or-wait.vercel.app/where)** The bridge says failed, or nothing arrived? Paste it and see which wallet your ADI is in.
 
-**New: [Bridge Rescue](https://bridge-rescue.vercel.app)** People forget to claim their ADI on Ethereum. This finds it and anybody can send it to them.
+**New: [Bridge Watch](https://adi-bridge-watch.vercel.app)** Tells you if ADI's bridge is working right now, before you send money over it. It also finds ADI people forgot to claim, and anybody can send it to them.
 
 **New: `npx adi-doctor`** reads your project and finds the mistakes that hurt on ADI, like a key that's about to land in git, or an address ADI replaced months ago. [What it looks for](packages/adi-doctor).
 
@@ -422,7 +422,7 @@ adi-dev-tools/
 +-- apps/
 |   +-- adi-check/         (the ADI Check page)
 |   +-- ship-or-wait/      (agent 0 and Where's my ADI?)
-|   +-- bridge-rescue/     (sends people the ADI they forgot)
+|   +-- bridge-watch/      (is the bridge working, and who forgot their ADI)
 +-- examples/
 |   +-- pay-without-adi/       (USDC payments, the shop pays the fee)
 |   +-- ship-when-final/       (watches payments until they are final)

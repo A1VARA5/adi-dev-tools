@@ -1,8 +1,8 @@
 {
-  "name": "bridge-rescue",
+  "name": "bridge-watch",
   "version": "1.0.0",
   "private": true,
-  "description": "Finds ADI nobody claimed from the bridge and sends it to the people it belongs to",
+  "description": "Shows if ADI's bridge works right now, and sends people the ADI they forgot to claim",
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs"

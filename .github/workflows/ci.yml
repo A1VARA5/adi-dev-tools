@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [examples/pay-without-adi, examples/ship-when-final, examples/first-agent, apps/ship-or-wait, apps/bridge-rescue]
+        example: [examples/pay-without-adi, examples/ship-when-final, examples/first-agent, apps/ship-or-wait, apps/bridge-watch]
     defaults:
       run:
         working-directory: ${{ matrix.example }}

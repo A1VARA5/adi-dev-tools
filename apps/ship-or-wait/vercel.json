@@ -9,6 +9,7 @@
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/check", "destination": "/api/check" },
     { "source": "/find", "destination": "/api/find" },
+    { "source": "/bridge", "destination": "/api/bridge" },
     { "source": "/forgotten", "destination": "/api/forgotten" },
     { "source": "/where", "destination": "/where.html" }
   ],

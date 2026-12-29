@@ -4,7 +4,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Candara,"Gill Sans","Gill Sans MT",Optima,"Segoe UI",sans-serif;font-variant-numeric:lining-nums tabular-nums}
 main{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(18px,4vw,40px) 48px}
 h1{font-size:clamp(2.2rem,5vw,4.1rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
-h2{font-size:1.45rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px}
+h2,h3{font-size:1.45rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px}
 p{max-width:60ch;margin:0 0 14px}
 a{color:inherit;text-underline-offset:3px}
 .top{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(20px,4vw,56px);align-items:end}
@@ -35,3 +35,14 @@ footer{margin-top:clamp(36px,5vw,60px);color:var(--soft);font-size:16px}
 @media(max-width:900px){.top,.paper{grid-template-columns:1fr}.paper{grid-template-areas:"side" "list" "how";grid-template-rows:none}.top img{max-width:260px;margin-left:auto}}
 @media(max-width:480px){td,th{padding-right:8px;font-size:16px}.n{font-size:1.05rem}button.one{padding:9px 13px}}
 @media(min-width:901px){.paper:has(#list[hidden]){grid-template-columns:1fr 1.1fr;grid-template-areas:"side how"}.paper:has(#list[hidden]) .how{border:0;padding:0}}
+.top h1{font-size:clamp(1.7rem,3.2vw,2.6rem);margin:0 0 10px}
+.answer{font-size:clamp(3.6rem,11vw,8.5rem);font-weight:700;line-height:.95;letter-spacing:-.045em;color:var(--yellow);margin:0 0 18px;max-width:none}
+.top p:last-child{font-size:1.25rem;margin-bottom:28px}
+.paper.watch{grid-template-areas:"side list";grid-template-columns:1fr 1.1fr;grid-template-rows:none}
+.watch .side p{margin:0 0 24px}.watch .side p:last-child{margin:0}
+.watch td:last-child,.watch th:last-child{text-align:left}
+.watch td{vertical-align:baseline}.watch td:first-child{white-space:nowrap}
+#more{margin:14px 0 0}
+.intro{margin:clamp(48px,7vw,88px) 0 26px}
+.intro h2{font-size:clamp(1.8rem,3.4vw,2.9rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;max-width:22ch;text-wrap:balance}
+@media(max-width:900px){.paper.watch{grid-template-columns:1fr;grid-template-areas:"list" "side"}}
