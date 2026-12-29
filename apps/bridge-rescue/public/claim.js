@@ -22,6 +22,16 @@ const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const saidNo = (e) => e?.code === 4001 || /user (rejected|denied)/i.test(e?.message);
 const text = (e) => `${e?.message ?? ""} ${e?.data?.message ?? ""}`;
 
+/** What people really paid lately. Some wallets add a far bigger tip by themselves. Empty when the node won't say, then the wallet decides. */
+async function fees(wallet) {
+  try {
+    const h = await wallet.request({ method: "eth_feeHistory", params: ["0xa", "latest", [50]] });
+    const tips = h.reward.map(([t]) => Number(t)).sort((a, b) => a - b), tip = tips[Math.floor(tips.length / 2)], base = Number(h.baseFeePerGas.at(-1));
+    if (!(tip >= 0 && base > 0)) return {};
+    return { maxPriorityFeePerGas: "0x" + tip.toString(16), maxFeePerGas: "0x" + (base * 2 + tip).toString(16) };
+  } catch { return {}; }
+}
+
 /** Asks the wallet to send these claims. Always answers { ok, say, hash?, sent }, it doesn't throw. */
 export async function rescue(items, { wallet, reload, tell = () => {}, wait = pause }) {
   const no = (say, more = {}) => ({ ok: false, say, sent: [], ...more });
@@ -39,7 +49,7 @@ export async function rescue(items, { wallet, reload, tell = () => {}, wait = pa
     const tx = { from, ...transaction(sent) };
     const gas = Number(await wallet.request({ method: "eth_estimateGas", params: [tx] }));
     tell("Look at it in your wallet. It should send 0 ETH, you only pay the fee.");
-    hash = await wallet.request({ method: "eth_sendTransaction", params: [{ ...tx, gas: "0x" + Math.ceil(gas * 1.15).toString(16) }] });
+    hash = await wallet.request({ method: "eth_sendTransaction", params: [{ ...tx, ...(await fees(wallet)), gas: "0x" + Math.ceil(gas * 1.15).toString(16) }] });
   } catch (e) {
     if (saidNo(e)) return no("You said no in the wallet. Nothing was sent.");
     if (/insufficient funds/i.test(text(e))) return no("That wallet doesn't have enough ETH on Ethereum for the fee. Nothing was sent.");

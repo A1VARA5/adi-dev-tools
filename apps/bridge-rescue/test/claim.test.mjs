@@ -41,6 +41,20 @@ test("it sends on Ethereum, with a bit of spare gas", async () => {
   assert.deepEqual([t.from, t.to, t.value, Number(t.gas)], ["0xme", TOGETHER, "0x0", 230000]);
 });
 
+test("it suggests the tip people really pay, not the wallet's big default", async () => {
+  const gwei = (n) => "0x" + Math.round(n * 1e9).toString(16);
+  const fees = { baseFeePerGas: [gwei(0.1), gwei(0.1)], reward: [[gwei(0.02)], [gwei(5)], [gwei(0.03)]] };
+  const w = wallet({ eth_feeHistory: fees }); await go(w);
+  const [t] = w.asked.find(([m]) => m === "eth_sendTransaction")[1];
+  assert.deepEqual([Number(t.maxPriorityFeePerGas), Number(t.maxFeePerGas)], [0.03e9, 0.23e9]);
+  // No fee history: the wallet decides, it still sends.
+  for (const bad of [oops("not supported"), null, { baseFeePerGas: [], reward: [] }]) {
+    const x = wallet({ eth_feeHistory: bad }), r = await go(x);
+    assert.equal(r.ok, true);
+    assert.ok(!("maxFeePerGas" in x.asked.find(([m]) => m === "eth_sendTransaction")[1][0]));
+  }
+});
+
 test("claims somebody else already did are left out", async () => {
   const w = wallet(), r = await go(w, [item(1), item(2)], [item(2)]);
   assert.deepEqual(r.sent.map((i) => i.tx), [item(2).tx]);
