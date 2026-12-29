@@ -9,6 +9,7 @@
     "test": "pnpm -r test --if-present",
     "lint": "pnpm -r lint --if-present",
     "facts": "node tools/check-facts.mjs",
+    "retired": "node tools/check-retired.mjs",
     "check:contracts": "node tools/compile-contracts.mjs",
     "build:check": "esbuild apps/adi-check/main.ts --bundle --minify --format=iife --target=es2022 --outfile=apps/adi-check/main.js",
     "clean": "pnpm -r clean --if-present"

@@ -1,0 +1,41 @@
+{
+  "name": "adi-doctor",
+  "version": "0.1.0",
+  "description": "Checks your project for the mistakes that hurt on ADI Chain: leaking keys, addresses ADI has replaced, wrong chain IDs, shipping before it's final",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "adi-doctor": "bin/adi-doctor.mjs"
+  },
+  "files": [
+    "bin",
+    "index.mjs",
+    "retired.json",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "adi",
+    "adi-chain",
+    "linter",
+    "security",
+    "web3",
+    "cli"
+  ],
+  "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/A1VARA5/adi-dev-tools.git",
+    "directory": "packages/adi-doctor"
+  },
+  "homepage": "https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/adi-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/A1VARA5/adi-dev-tools/issues"
+  }
+}

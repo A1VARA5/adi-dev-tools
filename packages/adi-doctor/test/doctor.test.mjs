@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { examine } from "../index.mjs";
+
+const KEY = "0x" + "4c".repeat(31) + "9f";
+const BIN = new URL("../bin/adi-doctor.mjs", import.meta.url);
+function project(files, git = false) {
+  const dir = mkdtempSync(join(tmpdir(), "doctor-"));
+  for (const [f, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), text); }
+  if (git) { execFileSync("git", ["init", "-q"], { cwd: dir }); if (git === "add") execFileSync("git", ["-c", "core.autocrlf=false", "add", "-A", "-f"], { cwd: dir, stdio: "ignore" }); }
+  return dir;
+}
+const rules = (files, git) => { const d = project(files, git); try { return examine(d).found.map((f) => `${f.rule}:${f.file}:${f.line ?? ""}`); } finally { rmSync(d, { recursive: true, force: true }); } };
+
+test("a healthy project gets nothing", () => {
+  assert.deepEqual(rules({
+    ".gitignore": "node_modules\n.env\n", ".env": `PRIVATE_KEY=${KEY}\n`, ".env.example": "PRIVATE_KEY=\n",
+    "hardhat.config.ts": 'export default { networks: { adi: { url: "https://rpc.adifoundation.ai", chainId: 36900, accounts: [process.env.PRIVATE_KEY] }, test: { url: "https://rpc.ab.testnet.adifoundation.ai", chainId: 99999 } } }',
+    "pay.js": 'const r = await tx.wait();\nif (!(await isFinal(rpc, tx.hash))) return;\n',
+    "hash.js": `const EXAMPLE_TX = "${KEY}";\n`, "node_modules/x/index.js": `const privateKey = "${KEY}"`,
+  }, true), []);
+});
+
+test("keys", () => {
+  assert.deepEqual(rules({ "a.js": `\nconst privateKey = "${KEY}";` }), ["key-in-code:a.js:2"]);
+  assert.deepEqual(rules({ "run.sh": `cast send --private-key ${KEY}` }), ["key-in-code:run.sh:1"]);
+  assert.deepEqual(rules({ ".env": `PRIVATE_KEY=${KEY}` }), ["env-not-ignored:.env:"]);
+  assert.deepEqual(rules({ ".env": `PRIVATE_KEY=${KEY}` }, true), ["env-not-ignored:.env:"]);
+  assert.deepEqual(rules({ ".gitignore": ".env", ".env": `PRIVATE_KEY=${KEY}` }, "add"), ["env-in-git:.env:"], "ignored too late, it's already in git");
+  assert.deepEqual(rules({ ".env": "RPC=https://rpc.adifoundation.ai\nPRIVATE_KEY=\n" }), [], "no secret in it");
+  assert.deepEqual(rules({ "t.js": 'const privateKey = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"' }), [], "Hardhat's public key isn't a secret");
+});
+
+test("it never prints the key", () => {
+  const d = project({ "a.js": `const privateKey = "${KEY}";`, ".env": `PRIVATE_KEY=${KEY}` });
+  for (const args of [[], ["--json"]]) { const r = spawnSync(process.execPath, [BIN.pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " "), d, ...args], { encoding: "utf8" }); assert.equal(r.status, 1, r.stderr); assert.ok(!(r.stdout + r.stderr).includes(KEY.slice(4, 30))); }
+  rmSync(d, { recursive: true, force: true });
+});
+
+test("networks", () => {
+  assert.deepEqual(rules({ "c.js": 'url: "https://rpc.ab.mainnet.adifoundation.ai"' }), ["retired:c.js:1"]);
+  assert.deepEqual(rules({ "c.js": '{\n url: "https://rpc.adifoundation.ai",\n chainId: 99999 }' }), ["wrong-chain-id:c.js:3"]);
+  assert.deepEqual(rules({ "c.js": '{ chainId: "0x1869F",\n rpcUrls: ["https://rpc.ab.testnet.adifoundation.ai"] }' }), []);
+  assert.deepEqual(rules({ "c.js": '{ chainId: "0x9024",\n rpcUrls: ["https://rpc.ab.testnet.adifoundation.ai"] }' }), ["wrong-chain-id:c.js:1"]);
+});
+
+test("old values ADI has replaced, wherever they hide", () => {
+  const old = "0xFa8B5EA9b8D36A72EB0Ba66cc7aBc83d9dEEC3B8", dead = "https://rpc.testnet.adifoundation.ai";
+  assert.deepEqual(rules({ "Pay.sol": `address constant BRIDGE = ${old};` }), ["retired:Pay.sol:1"]);
+  assert.deepEqual(rules({ ".env.example": `PRIVATE_KEY=\nRPC=${dead}\n` }), ["retired:.env.example:2"]);
+  assert.deepEqual(rules({ ".gitignore": ".env", ".env": `RPC=${dead}\n` }, true), ["retired:.env:1"]);
+  assert.deepEqual(rules({ "a.js": `const x = "${old}0000000000000000";` }), [], "part of something longer");
+  assert.deepEqual(rules({ "a.js": 'const u = "https://rpc.ab.testnet.adifoundation.ai";' }), []);
+  const d = project({ "a.js": `const u = "${dead}";` }), f = examine(d).found[0]; rmSync(d, { recursive: true, force: true });
+  assert.match(f.fix, /rpc\.ab\.testnet\.adifoundation\.ai/);
+});
+
+test("things that work on Ethereum and bite on ADI", () => {
+  const adi = 'const rpc = "https://rpc.adifoundation.ai";\n';
+  assert.deepEqual(rules({ "s.js": adi + 'await p.getLogs({ fromBlock: 0, toBlock: "latest" })' }), ["too-many-blocks:s.js:2"]);
+  assert.deepEqual(rules({ "s.js": adi + "await c.transfer(a, b, { gasLimit: 100_000 })" }), ["fixed-gas:s.js:2"]);
+  assert.deepEqual(rules({ "s.js": adi + "const tx = { customData: { paymasterParams } }" }), ["no-paymaster:s.js:2"]);
+  assert.deepEqual(rules({ "s.js": adi + "const r = await tx.wait();\nship(order);" }), ["not-final:s.js:2"]);
+  assert.deepEqual(rules({ "s.js": "await c.transfer(a, b, { gasLimit: 100_000 }); await tx.wait()" }), [], "not an ADI project, so none of my business");
+  assert.deepEqual(rules({ "s.js": adi + "await c.transfer(a, b, { gasLimit: 100_000 }) // adi-doctor-ignore" }), []);
+  assert.deepEqual(rules({ "s.js": adi + "// don't use { gasLimit: 100_000 } here" }), [], "a comment isn't code");
+});
+
+test("lib is your code, unless Foundry put it there", () => {
+  const bad = `const privateKey = "${KEY}";`;
+  assert.deepEqual(rules({ "lib/pay.js": bad }), ["key-in-code:lib/pay.js:1"]);
+  assert.deepEqual(rules({ "foundry.toml": "[profile.default]", "lib/forge-std/x.js": bad }), []);
+});
+
+test("PK has to be a word of its own", () => {
+  assert.deepEqual(rules({ "a.js": `PK = "${KEY}"` }), ["key-in-code:a.js:1"]);
+  assert.deepEqual(rules({ "a.js": `const xpk = "${KEY}"` }), []);
+});
+
+test("a folder that isn't there is an error, not a clean bill of health", () => {
+  const r = spawnSync(process.execPath, [BIN.pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " "), "no-such-folder"], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+});

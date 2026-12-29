@@ -82,7 +82,8 @@ for (const [k, a, abi] of [["identity", sdk.ERC8004_REGISTRIES.identity, sdk.ERC
   }));
 
 // Every ADI address in the docs, the site and the code has to exist.
-const files = execFileSync("git", ["ls-files", "*.md", "*.ts", "*.tsx", "*.mjs", "*.html", "*.sol", "*.toml", "*.js"], { encoding: "utf8" }).trim().split("\n");
+const files = execFileSync("git", ["ls-files", "*.md", "*.ts", "*.tsx", "*.mjs", "*.html", "*.sol", "*.toml", "*.js"], { encoding: "utf8" }).trim().split("\n")
+  .filter((f) => !f.startsWith("packages/adi-doctor/test/")); // those are dead on purpose
 const hosts = new Map();
 for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+\.(?:adifoundation\.ai|adi\.foundation))/g)) hosts.set(m[1], (hosts.get(m[1]) ?? new Set()).add(f));
 for (const [h, where] of hosts) jobs.push(fact(`link: ${h} exists`, async () => {

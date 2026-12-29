@@ -1,0 +1,234 @@
+{
+  "retired": [
+    {
+      "value": "rpc.testnet.adifoundation.ai",
+      "now": "rpc.ab.testnet.adifoundation.ai",
+      "since": "2025-12-05",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/bd83579",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "explorer.testnet.adifoundation.ai",
+      "now": "explorer.ab.testnet.adifoundation.ai",
+      "since": "2025-12-05",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/bd83579",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "bridge.testnet.adifoundation.ai",
+      "now": "bridge.ab.testnet.adifoundation.ai",
+      "since": "2025-12-05",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/bd83579",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "faucet.testnet.adifoundation.ai",
+      "now": "faucet.ab.testnet.adifoundation.ai",
+      "since": "2025-12-05",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/bd83579",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "rpc.ab.mainnet.adifoundation.ai",
+      "now": "rpc.adifoundation.ai",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "transaction.safe.adifoundation.ai",
+      "now": "transaction-adi.safe.protofire.io/api",
+      "since": "2026-11-26",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/fee15eb",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "transaction-testnet.safe.adifoundation.ai",
+      "now": "transaction-adi-testnet.safe.protofire.io/api",
+      "since": "2026-11-26",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/fee15eb",
+      "why": "This address doesn't exist any more.",
+      "proof": {
+        "type": "host-gone"
+      }
+    },
+    {
+      "value": "0xfa8b5ea9b8d36a72eb0ba66cc7abc83d9deec3b8",
+      "name": "ERC20 bridge on Ethereum",
+      "now": "0x0057ec1859ef305aa91bc6c3efc53eb9be9d1aa1",
+      "since": "2026-12-09",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
+      "why": "This is the code behind the ERC20 bridge on Ethereum, not the contract people use. Don't send tokens or approvals to it.",
+      "proof": {
+        "type": "behind"
+      }
+    },
+    {
+      "value": "0xcf1c73439c85f7eb9d4439daf398fd6392d176e6",
+      "name": "Bridgehub",
+      "now": "0x7a38c18a229ef8a0ae7104ba272a46280f2d59cb",
+      "since": "2026-11-26",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/fee15eb",
+      "why": "This is the old Bridgehub. ADI uses a different one now.",
+      "proof": {
+        "type": "rpc",
+        "method": "zks_getBridgehubContract"
+      }
+    },
+    {
+      "value": "0x47eec6f57c7e84391ba6c9ac976537d0db0bb257",
+      "name": "L1 Asset Router",
+      "now": "0xf25227efad2046d19777a4ca540b5c016df7fe7a",
+      "since": "2026-11-26",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/fee15eb",
+      "why": "This is the old L1 Asset Router. ADI uses a different one now.",
+      "proof": {
+        "type": "getter",
+        "at": "0x7a38c18a229ef8a0ae7104ba272a46280f2d59cb",
+        "call": "assetRouter()"
+      }
+    },
+    {
+      "value": "0x28e31e2b74bc38c6cd58cf282807fcba8c00c529",
+      "name": "Dual Verifier",
+      "now": "0x05227dfdd340a4b5ea7689c15d6a44844aa22961",
+      "since": "2026-12-09",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
+      "why": "This is the old Dual Verifier. ADI uses a different one now.",
+      "proof": {
+        "type": "getter",
+        "at": "0x0583ef2b6416cb7b287406438b940e4d99680c5b",
+        "call": "getVerifier()"
+      }
+    },
+    {
+      "value": "0x7200b8b09950b27bdf785c4c8e592c4ab141e5f7",
+      "name": "Governance",
+      "now": "0x8253f33026c49a430963fe3991441c02175bda95",
+      "since": "2026-12-09",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
+      "why": "This is the old Governance. ADI uses a different one now.",
+      "proof": {
+        "type": "getter",
+        "at": "0x7a38c18a229ef8a0ae7104ba272a46280f2d59cb",
+        "call": "owner()"
+      }
+    },
+    {
+      "value": "0x406f329645e323b1bd1c020a219e30e6daf4f899",
+      "name": "Validator Timelock",
+      "now": "0xe28cac160c2a79dfa1fbd2169ac5fa5d061cf186",
+      "since": "2026-12-09",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
+      "why": "This is the old Validator Timelock. ADI uses a different one now.",
+      "proof": {
+        "type": "getter",
+        "at": "0x08a1d2962fc29aa46e869a1e7561112cc1026efa",
+        "call": "validatorTimelockPostV29()"
+      }
+    },
+    {
+      "value": "0x45d594304087a359dc60a502f5c35d62dfecdda7",
+      "name": "Rollup DA Validator",
+      "now": "0xfb630a206e6d7485cb9dfa929859e1a977f0a211",
+      "since": "2026-12-09",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
+      "why": "This is the old Rollup DA Validator. ADI uses a different one now.",
+      "proof": {
+        "type": "getter",
+        "at": "0x0583ef2b6416cb7b287406438b940e4d99680c5b",
+        "call": "getDAValidatorPair()"
+      }
+    },
+    {
+      "value": "0x6e369e616dd5a5cb0cd410f541c784033de89042",
+      "name": "Bytecode Supplier",
+      "now": "0x31926dda7084130eb9a3f06a8adc74516f954e49",
+      "since": "2026-12-09",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
+      "why": "This is the old Bytecode Supplier. ADI uses a different one now.",
+      "proof": {
+        "type": "getter",
+        "at": "0x08a1d2962fc29aa46e869a1e7561112cc1026efa",
+        "call": "L1_BYTECODES_SUPPLIER()"
+      }
+    },
+    {
+      "value": "0x8c1c04acc865bbe9cf7951ce71698a01b30471a6",
+      "name": "Proxy Admin",
+      "now": "0x8140abb60c9afb5241d90af948cfa7644b2d3217",
+      "since": "2025-12-15",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/d8196b6",
+      "why": "There's no contract at this address. ADI's docs used to call it the Proxy Admin.",
+      "proof": {
+        "type": "no-code"
+      }
+    },
+    {
+      "value": "0xd3ed04e93edcd0e4f6c88d50c19aaeee1b2c5715",
+      "name": "Default L2 Upgrader",
+      "since": "2025-12-15",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/d8196b6",
+      "why": "There's no contract at this address. ADI's docs used to call it the Default L2 Upgrader.",
+      "proof": {
+        "type": "no-code"
+      }
+    },
+    {
+      "value": "0x513a72f6411b21f1026505d6933067b9dcb0f54c",
+      "name": "an L2 contract",
+      "since": "2025-12-15",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/d8196b6",
+      "why": "There's no contract at this address. ADI's docs used to call it an L2 contract.",
+      "proof": {
+        "type": "no-code"
+      }
+    },
+    {
+      "value": "0x2fa1b363d5765dabc8ed932a882c779bd5f7a1cf",
+      "name": "Timestamp Asserter",
+      "since": "2025-12-15",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/d8196b6",
+      "why": "There's no contract at this address. ADI's docs used to call it the Timestamp Asserter.",
+      "proof": {
+        "type": "no-code"
+      }
+    },
+    {
+      "value": "0x4d0099c82e96d2e18189963f61386c86ecab2eca",
+      "name": "Consensus Registry",
+      "since": "2025-12-15",
+      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/d8196b6",
+      "why": "There's no contract at this address. ADI's docs used to call it the Consensus Registry.",
+      "proof": {
+        "type": "no-code"
+      }
+    }
+  ],
+  "leftAlone": {
+    "0x8e882b31fe1d3942c57408d354e754d1659400a7": "an example contract from the quickstart",
+    "0x7be3f2d08500fe75b92b9561287a16962c697cb7": "an example contract from the quickstart",
+    "0xca1386680bfd9d89c7cc6fc3ba11938ba6e44fef": "an example contract from the quickstart",
+    "0x0000000000000000000000000000000000010004": "still the L2 Native Token Vault, the docs moved it",
+    "0x2d6e82f1f8fba89a67cc8d742b12633db4732ca7": "not ADI's chain admin any more, but still the admin of the Bridgehub",
+    "0x5400558dc0f72da34260c946147deb8711cde491": "used once for an upgrade, I can't prove it's wrong to use",
+    "0x2a7343629ba7125bc7822aa132fee77bc0516db4": "Avail DA Validator, I can't prove it's out of use",
+    "0x3dbbd9f8e558e36398c9b366435121642b5d7aae": "Validium DA Validator, I can't prove it's out of use"
+  }
+}

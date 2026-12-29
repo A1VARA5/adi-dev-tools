@@ -16,6 +16,8 @@ SDK, Hardhat plugin, starter app, contract templates and six examples. Not made 
 
 **New: [Where's my ADI?](https://ship-or-wait.vercel.app/where)** The bridge says failed, or nothing arrived? Paste it and see which wallet your ADI is in.
 
+**New: `npx adi-doctor`** reads your project and finds the mistakes that hurt on ADI, like a key that's about to land in git, or an address ADI replaced months ago. [What it looks for](packages/adi-doctor).
+
 **[ADI Check](https://a1vara5.github.io/adi-dev-tools/)**, paste a transaction or a wallet and see if it's really final, and whose code runs in it.
 
 Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, message me: [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).
@@ -32,6 +34,7 @@ Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, mess
 | [`packages/hardhat-plugin`](packages/hardhat-plugin) | `npm i hardhat-adi-network` | Auto-injects ADI testnet + mainnet into Hardhat configs |
 | [`packages/contracts`](packages/contracts) | `npm i @adi-devtools/contracts` | Solidity templates (Voting, ERC-20, ERC-721, Faucet, Paymaster) + typed ABIs and addresses for all ADI system contracts |
 | [`packages/create-adi-app`](packages/create-adi-app) | `npx create-adi-app my-dapp` | One-command project scaffold (Hardhat or Foundry) |
+| [`packages/adi-doctor`](packages/adi-doctor) | `npx adi-doctor` | Finds leaking keys, addresses ADI has replaced, wrong chain IDs and other things that hurt on ADI |
 
 ---
 
