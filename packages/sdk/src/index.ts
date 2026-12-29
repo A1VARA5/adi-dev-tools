@@ -24,6 +24,9 @@ export {
   type ADINetwork,
 } from "./chains.js";
 
+// ERC-8004 agent registries
+export { ERC8004_IDENTITY_ABI, ERC8004_REPUTATION_ABI, ERC8004_VALIDATION_ABI } from "./erc8004.js";
+
 // Is it final? Whose code runs in this wallet?
 export {
   getTransactionFinality,

@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as sdk from "../packages/sdk/dist/index.js";
-const { Wallet } = createRequire(new URL("../packages/sdk/package.json", import.meta.url))("ethers");
+const { Wallet, Interface } = createRequire(new URL("../packages/sdk/package.json", import.meta.url))("ethers");
 
 const results = [];
 const call = async (net, method, params = []) => {
@@ -70,6 +70,16 @@ for (const [n, net] of Object.entries(nets)) {
 }
 for (const [k, a, want] of [["ddsc", sdk.L2_CONTRACTS.ddsc, "DDSC"], ["usdc", sdk.L2_CONTRACTS.usdc, "USDC.e"], ["wadi", sdk.L2_CONTRACTS.wadi, "WADI"]])
   jobs.push(fact(`mainnet: ${k} calls itself ${want}`, async () => { const s = text((await call(nets.mainnet, "eth_call", [{ to: a, data: "0x95d89b41" }, "latest"])).result ?? "0x"); return s.endsWith(want) ? true : `it says ${s}`; }));
+
+// The registries are proxies, so look for each function in the contract behind them.
+for (const [k, a, abi] of [["identity", sdk.ERC8004_REGISTRIES.identity, sdk.ERC8004_IDENTITY_ABI], ["reputation", sdk.ERC8004_REGISTRIES.reputation, sdk.ERC8004_REPUTATION_ABI], ["validation", sdk.ERC8004_REGISTRIES.validation, sdk.ERC8004_VALIDATION_ABI]])
+  jobs.push(fact(`mainnet: ERC-8004 ${k} has every function in our ABI`, async () => {
+    const slot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
+    const impl = "0x" + (await call(nets.mainnet, "eth_getStorageAt", [a, slot, "latest"])).result.slice(26);
+    const code = (await call(nets.mainnet, "eth_getCode", [impl, "latest"])).result;
+    const missing = new Interface(abi).fragments.filter((f) => f.type === "function" && !code.includes(f.selector.slice(2).replace(/^0+/, ""))).map((f) => f.name);
+    return code.length > 2 && !missing.length ? true : `not there: ${missing.join(", ") || "any code"}`;
+  }));
 
 // Every ADI address in the docs, the site and the code has to exist.
 const files = execFileSync("git", ["ls-files", "*.md", "*.ts", "*.tsx", "*.mjs", "*.html", "*.sol", "*.toml", "*.js"], { encoding: "utf8" }).trim().split("\n");

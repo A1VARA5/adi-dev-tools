@@ -82,7 +82,7 @@ All planned tooling is complete and published. ADI Chain mainnet launched March 
 ## Links
 
 [![GitHub](https://img.shields.io/badge/GitHub-A1VARA5%2Fadi--dev--tools-181717?logo=github)](https://github.com/A1VARA5/adi-dev-tools)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/dHMNTjwNcM)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/adi-foundation)
 [![ADI Docs](https://img.shields.io/badge/ADI%20Docs-docs.adi.foundation-0077CC)](https://docs.adi.foundation)
 [![Faucet](https://img.shields.io/badge/Testnet%20Faucet-get%20ADI-green)](http://faucet.ab.testnet.adifoundation.ai)
 [![Explorer](https://img.shields.io/badge/Testnet%20Explorer-view%20txs-orange)](https://explorer.ab.testnet.adifoundation.ai)

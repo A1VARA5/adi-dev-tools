@@ -314,6 +314,20 @@ await checkAuthorizations(provider, hash);
 
 That last line is a real transaction on testnet, [this one](https://explorer.ab.testnet.adifoundation.ai/tx/0xbb4b0e1d4b1fdba3d066de9a4bc2d69bf0151dc67f6017fd7a41f79ef20a8ab9). These functions are in SDK 0.2.0.
 
+### AI agents (ERC-8004)
+
+```typescript
+import { Contract } from "ethers";
+import { ERC8004_REGISTRIES, ERC8004_IDENTITY_ABI, getADIProvider } from "@adi-devtools/sdk";
+
+// Mainnet only, there are no registries on testnet.
+const identity = new Contract(ERC8004_REGISTRIES.identity, ERC8004_IDENTITY_ABI, getADIProvider("mainnet"));
+await identity.ownerOf(agentId);
+await identity.tokenURI(agentId);
+```
+
+Reputation and validation work the same way, with `ERC8004_REPUTATION_ABI` and `ERC8004_VALIDATION_ABI`. In SDK 0.2.2 and newer.
+
 ---
 
 ## Is this repo still right?
@@ -590,6 +604,6 @@ ADI Foundation operates its own prover and sequencer infrastructure. There is no
 - Testnet faucet: http://faucet.ab.testnet.adifoundation.ai
 - Testnet explorer: https://explorer.ab.testnet.adifoundation.ai
 - ADI Foundation GitHub: https://github.com/ADI-Foundation-Labs
-- Discord: https://discord.gg/dHMNTjwNcM
+- Discord: https://discord.gg/adi-foundation
 - This repo: https://github.com/A1VARA5/adi-dev-tools
 - npm org: https://npmjs.com/org/adi-devtools

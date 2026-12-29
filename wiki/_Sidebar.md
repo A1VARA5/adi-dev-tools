@@ -33,7 +33,7 @@
 ### Community
 - [[Contributing]]
 - [GitHub](https://github.com/A1VARA5/adi-dev-tools)
-- [Discord](https://discord.gg/dHMNTjwNcM)
+- [Discord](https://discord.gg/adi-foundation)
 - [npm](https://npmjs.com/org/adi-devtools)
 - [ADI Docs](https://docs.adi.foundation)
 - [Faucet](http://faucet.ab.testnet.adifoundation.ai)

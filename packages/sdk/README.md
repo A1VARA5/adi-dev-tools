@@ -23,6 +23,22 @@ await getDelegate(provider, wallet);
 
 In the browser, `switchToADITestnet()` and `switchToADIMainnet()` switch the wallet, and add the network first if it's missing.
 
+## AI agents (ERC-8004)
+
+```typescript
+import { Contract } from "ethers";
+import { ERC8004_REGISTRIES, ERC8004_IDENTITY_ABI, getADIProvider } from "@adi-devtools/sdk";
+
+// Mainnet only, there are no registries on testnet.
+const identity = new Contract(ERC8004_REGISTRIES.identity, ERC8004_IDENTITY_ABI, getADIProvider("mainnet"));
+await identity.ownerOf(agentId);
+await identity.tokenURI(agentId);
+```
+
+The same for `ERC8004_REPUTATION_ABI` and `ERC8004_VALIDATION_ABI`. Since SDK 0.2.2.
+
+## Addresses
+
 There's also `ADI_MAINNET`, `ADI_TESTNET`, `L2_CONTRACTS`, `AA_ENTRY_POINTS`, `ERC8004_REGISTRIES` and `SAFE` with the addresses. They get checked against the live chain every day.
 
 No code? Paste a transaction or a wallet into [ADI Check](https://a1vara5.github.io/adi-dev-tools/).
