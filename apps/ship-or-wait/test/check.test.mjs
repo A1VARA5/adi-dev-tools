@@ -62,9 +62,11 @@ test("another AI can connect to it and use it", async () => {
   const url = `http://127.0.0.1:${server.address().port}/`;
   const client = new Client({ name: "test", version: "1" });
   await client.connect(new StreamableHTTPClientTransport(new URL(url)));
-  assert.deepEqual((await client.listTools()).tools.map((t) => t.name), ["check_payment"]);
+  assert.deepEqual((await client.listTools()).tools.map((t) => t.name), ["check_payment", "where_is_my_adi"]);
   const r = await client.callTool({ name: "check_payment", arguments: { tx: "nonsense" } });
   assert.equal(r.structuredContent.answer, "unknown");
+  const w = await client.callTool({ name: "where_is_my_adi", arguments: { query: "nonsense" } });
+  assert.equal(w.structuredContent.answer, "unknown");
   await client.close();
   assert.equal((await fetch(url)).status, 405);
   assert.equal((await fetch(url, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: "{oops" })).status, 400);

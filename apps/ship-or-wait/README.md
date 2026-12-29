@@ -16,9 +16,17 @@ You give it a transaction, the address that should've been paid and the amount. 
 | `final_but_unchecked` | final, but you didn't say who should've been paid what |
 | `unknown` | it couldn't check, so treat it like wait |
 
+## Where's my ADI?
+
+The bridge said failed, or nothing arrived? Paste the transaction or your wallet: https://ship-or-wait.vercel.app/where
+
+It follows the money both ways and tells you which wallet it's in and what to do next. I built it after the bridge told me "failed" while [my ADI was already on ADI Chain](https://explorer.adifoundation.ai/tx/0x4272df5a6fcf208296f5aa826749113d4d8f72890bcee60486b07410ff7644cd). If the last step fails, the ADI goes to the refund wallet, which isn't always the one you wanted to send it to. It says that too.
+
+With a wallet it also looks for ADI you took off the chain and never claimed on Ethereum. The bridge doesn't pay that out by itself.
+
 ## Give it to your agent
 
-It's an MCP server with one tool, `check_payment`. No key, no signup, it only reads.
+It's an MCP server with two tools, `check_payment` and `where_is_my_adi`. No key, no signup, they only read.
 
 ```json
 {
@@ -36,12 +44,20 @@ curl "https://ship-or-wait.vercel.app/check?tx=0x26e04da7641cb7045b3c9c5311f7393
 
 It checks USDC on mainnet unless you add `token=0x...` or `token=ADI`.
 
+```bash
+curl "https://ship-or-wait.vercel.app/find?q=0xc727741103fceaed79631035f587676e6c3299e70988434f357155dd52d26c84"
+```
+
+That one takes a transaction from Ethereum or ADI, or a wallet.
+
 ## What it can't do
 
 - It can't remember. One transaction pays for one order, so save the hashes you've already used.
 - It can't tell you if some other token is worth anything.
 - For plain ADI it only sees money sent straight to the address, not through a contract.
-- It trusts ADI's public node, and nobody has audited it.
+- With a wallet it finds unclaimed ADI, not other tokens. For those, paste the withdrawal's transaction.
+- It can't find a deposit from a wallet alone, it needs the transaction.
+- It trusts public nodes for ADI and Ethereum, and nobody has audited it.
 
 ## Run your own
 
@@ -51,6 +67,6 @@ npm test
 npx vercel deploy
 ```
 
-The logic is in [`lib/check.mjs`](lib/check.mjs). The agent's own file is [`public/agent.json`](public/agent.json), registered with [first-agent](../../examples/first-agent).
+The logic is in [`lib/check.mjs`](lib/check.mjs) and [`lib/where.mjs`](lib/where.mjs). The agent's own file is [`public/agent.json`](public/agent.json), registered with [first-agent](../../examples/first-agent).
 
 Cat: [Sleeping Cat](https://clevelandart.org/art/1964.255), Cleveland Museum of Art, CC0. Made by MANIFESTA, not by the ADI Foundation.

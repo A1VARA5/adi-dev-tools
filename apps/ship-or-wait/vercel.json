@@ -7,7 +7,9 @@
   "functions": { "api/*.js": { "maxDuration": 30 } },
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/check", "destination": "/api/check" }
+    { "source": "/check", "destination": "/api/check" },
+    { "source": "/find", "destination": "/api/find" },
+    { "source": "/where", "destination": "/where.html" }
   ],
   "headers": [
     {

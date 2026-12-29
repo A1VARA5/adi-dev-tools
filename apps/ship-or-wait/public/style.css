@@ -30,3 +30,11 @@ pre code{overflow-wrap:normal}
 a{color:var(--ink);text-underline-offset:3px}
 footer{margin-top:clamp(40px,6vw,72px);color:var(--soft);font-size:16px}
 @media(max-width:800px){.top,.ask{grid-template-columns:1fr}.top img{max-width:420px}.ask{padding-top:48px}}
+.where{--bg:#7a2e1d;--soft:#f3d9cb;--orange:#ffb84d}
+#q{font:16px/1.6 Consolas,"Cascadia Mono",ui-monospace,monospace}
+#out h2{font-size:clamp(1.8rem,3.6vw,2.7rem)}
+.ship h2{color:#0a6b45}.wait h2{color:#955000}.no h2{color:#ad2323}
+#out ul{margin:0 0 14px;padding-left:1.1em}
+#out li{margin:0 0 8px}
+.warn{margin:20px 0 0;font-size:16px;color:var(--dark)}
+.where pre{background:#54190c}

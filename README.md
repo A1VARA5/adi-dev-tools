@@ -14,6 +14,8 @@ SDK, Hardhat plugin, starter app, contract templates and six examples. Not made 
 
 **New: [Ship or Wait](https://ship-or-wait.vercel.app)**, an AI agent that tells you if you really got paid on ADI. Use the page, or [give it to your own agent](apps/ship-or-wait).
 
+**New: [Where's my ADI?](https://ship-or-wait.vercel.app/where)** The bridge says failed, or nothing arrived? Paste it and see which wallet your ADI is in.
+
 **[ADI Check](https://a1vara5.github.io/adi-dev-tools/)**, paste a transaction or a wallet and see if it's really final, and whose code runs in it.
 
 Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, message me: [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).

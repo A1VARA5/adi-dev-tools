@@ -2,9 +2,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { checkPayment } from "../lib/check.mjs";
+import { whereIsMyAdi } from "../lib/where.mjs";
 
 function build() {
-  const server = new McpServer({ name: "ship-or-wait", version: "1.0.0" }, { instructions: "Checks payments on ADI Chain. Only release goods or money when the answer is ship. Read only." });
+  const server = new McpServer({ name: "ship-or-wait", version: "1.1.0" }, { instructions: "check_payment tells you if a payment on ADI Chain is real and final. Only release goods or money when the answer is ship. where_is_my_adi follows money over ADI's bridge. Both only read. Never ask a person for a seed phrase or a private key." });
   server.registerTool("check_payment", {
     title: "Did I really get paid?",
     description: "Checks one ADI Chain payment: did it go through, did the right address get at least that much, and is it final on Ethereum. Give it the address and the amount, or it can't say ship. Answers: ship, wait, no, final_but_unchecked, unknown.",
@@ -23,6 +24,21 @@ function build() {
   }, async (args) => {
     const r = await checkPayment(args);
     return { structuredContent: r, content: [{ type: "text", text: `${r.answer}: ${r.why}${r.explorer ? `\n${r.explorer}` : ""}` }] };
+  });
+  const row = z.array(z.object({ tx: z.string(), amount: z.string() })).optional();
+  server.registerTool("where_is_my_adi", {
+    title: "Where's my ADI?",
+    description: "Follows money over the bridge between Ethereum and ADI Chain, both ways. Give it a transaction hash from either side, or a wallet address to see its ADI on both sides and withdrawals nobody claimed. Use it when the bridge says failed, when money is missing, or when a withdrawal didn't arrive.",
+    inputSchema: { query: z.string().max(80).describe("A transaction hash or a wallet address") },
+    outputSchema: {
+      answer: z.enum(["arrived", "other_wallet", "on_the_way", "not_sent", "proving", "claim_it", "back_on_ethereum", "wallet", "not_bridge", "needs_help", "unknown"]),
+      title: z.string(), why: z.string(), next: z.array(z.string()), wallet: z.string().optional(), amount: z.string().optional(), balanceNow: z.string().optional(),
+      onAdi: z.string().optional(), onEthereum: z.string().optional(), unclaimed: row, proving: row, unsure: row, explorer: z.string().optional(),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, async ({ query }) => {
+    const r = await whereIsMyAdi(query);
+    return { structuredContent: r, content: [{ type: "text", text: [`${r.title} ${r.why}`, ...r.next, r.explorer].filter(Boolean).join("\n") }] };
   });
   return server;
 }
