@@ -53,6 +53,10 @@ graph TD
 | Configure Hardhat for ADI | [[Hardhat Plugin]] |
 | Use a Solidity template | [[Contracts Reference]] |
 | See a working dApp | [[Examples]] |
+| Check my project for leaking keys and old addresses | [`npx adi-doctor`](https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/adi-doctor) |
+| Know if I really got paid | [Ship or Wait](https://ship-or-wait.vercel.app) |
+| Find ADI that went missing on the bridge | [Where's my ADI?](https://ship-or-wait.vercel.app/where) |
+| See if a transaction is final | [ADI Check](https://a1vara5.github.io/adi-dev-tools/) |
 | Fix an error | [[Troubleshooting]] |
 | Understand how ADI Chain works | [[ADI Chain Internals]] |
 | Contribute to this repo | [[Contributing]] |
@@ -69,6 +73,7 @@ All planned tooling is complete and published. ADI Chain mainnet launched March 
 | `hardhat-adi-network` | ✅ Published |
 | `@adi-devtools/contracts` v0.1.5 | ✅ Published |
 | `create-adi-app` v0.1.19 | ✅ Published |
+| `adi-doctor` v0.1.0 | ✅ Published |
 | `examples/counter-dapp` | ✅ Live on testnet |
 | `examples/voting-dapp` | ✅ Live on testnet |
 | `examples/gasless-voting-dapp` | ✅ Live on testnet |

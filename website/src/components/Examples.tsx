@@ -23,7 +23,7 @@ const EXAMPLES = [
     glyphColor: 'text-primary',
     stack: ['Foundry', 'HTML'],
     description:
-      'Production-ready on-chain voting. Create proposals, cast votes (one per wallet), close voting, and read the winning proposal.',
+      'On-chain voting. Create proposals, cast votes (one per wallet), close voting, and read the winning proposal.',
     note: 'Best full demo - recommended for understanding ADI end-to-end.',
     noteType: 'ok' as const,
     contracts: [{ label: 'ADIVoting', address: '0xCf3c96c15AA11aD470C923d4e580b73c171B1595' }],

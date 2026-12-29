@@ -59,7 +59,7 @@ The first three have tests you can run with `npm test`. The other six come with 
 
 ## Contract templates
 
-`@adi-devtools/contracts` ships auditable Solidity templates for the most common ADI Chain use cases. These work today - standard EVM, no chain-specific quirks.
+`@adi-devtools/contracts` ships Solidity templates for the most common ADI Chain use cases. These work today - standard EVM, no chain-specific quirks. Nobody has audited them, so get that done before real money goes in.
 
 | Contract | File | What it does |
 |---|---|---|
@@ -174,7 +174,7 @@ Each scaffold includes up to two frontends in `frontend/`:
 
 | File | Contract | Where to paste your deployed address |
 |---|---|---|
-| `frontend/index.html` | Counter | Line 56 - `CONTRACT_ADDRESS` |
+| `frontend/index.html` | Counter | Line 56 (line 55 with Foundry) - `CONTRACT_ADDRESS` |
 | `frontend/voting.html` | Voting (optional) | Line 234 - `CONTRACT_ADDRESS` |
 
 After deploying, open the file and replace the zero placeholder with your deployed address:
@@ -621,7 +621,7 @@ ADI Foundation operates its own prover and sequencer infrastructure. There is no
 ## Links
 
 - ADI Chain docs: https://docs.adi.foundation
-- Testnet quickstart: https://docs.adi.foundation/how-to-start/adi-network-testnet-quickstart
+- Testnet quickstart: https://docs.adi.foundation/how-to-start/quickstart
 - Testnet faucet: http://faucet.ab.testnet.adifoundation.ai
 - Testnet explorer: https://explorer.ab.testnet.adifoundation.ai
 - ADI Foundation GitHub: https://github.com/ADI-Foundation-Labs

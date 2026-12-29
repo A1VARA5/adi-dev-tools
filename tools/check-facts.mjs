@@ -91,6 +91,17 @@ for (const [h, where] of hosts) jobs.push(fact(`link: ${h} exists`, async () => 
   try { await lookup(h); return true; } catch (e) { if (e.code === "ENOTFOUND") return `no such address, used in ${[...where].join(", ")}`; throw new Offline(e.message); }
 }));
 
+// ADI moves its docs pages around, and the host still answers when the page is gone.
+const pages = new Map();
+for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/https:\/\/docs\.adi\.foundation\/[\w./~-]*\w/g)) pages.set(m[0], (pages.get(m[0]) ?? new Set()).add(f));
+for (const [url, where] of pages) jobs.push(fact(`page: ${url} opens`, async () => {
+  let r;
+  try { r = await fetch(url, { signal: AbortSignal.timeout(15000) }); } catch (e) { throw new Offline(e.message); }
+  if (r.status === 404 || r.status === 410) return `http ${r.status}, used in ${[...where].join(", ")}`;
+  if (!r.ok) throw new Offline(`http ${r.status}`);
+  return true;
+}));
+
 await Promise.all(jobs);
 results.sort((a, b) => a[1].localeCompare(b[1]));
 for (const [s, name, why] of results) console.log(s.padEnd(10), name, why && `\n           ${why}`);

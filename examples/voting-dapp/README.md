@@ -1,6 +1,6 @@
 ﻿# ADI Chain Voting dApp
 
-A production-ready on-chain voting example built on ADI Chain.
+An on-chain voting example built on ADI Chain.
 
 ## What it demonstrates
 

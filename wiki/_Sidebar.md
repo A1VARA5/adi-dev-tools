@@ -18,6 +18,14 @@
 
 ---
 
+### Tools
+- [ADI Doctor](https://github.com/A1VARA5/adi-dev-tools/tree/main/packages/adi-doctor)
+- [Ship or Wait](https://ship-or-wait.vercel.app)
+- [Where's my ADI?](https://ship-or-wait.vercel.app/where)
+- [ADI Check](https://a1vara5.github.io/adi-dev-tools/)
+
+---
+
 ### Examples
 - [[Examples]]
 

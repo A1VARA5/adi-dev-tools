@@ -56,7 +56,7 @@ npx serve frontend
 
 ## voting-dapp
 
-> Production-ready on-chain poll. Proposals with live progress bars, one vote per wallet, owner closes voting, winner shown.
+> On-chain poll. Proposals with live progress bars, one vote per wallet, owner closes voting, winner shown.
 
 **Stack**: Foundry + single-file HTML frontend
 
@@ -271,7 +271,7 @@ Best reference for: minimal Hardhat setup, `deploy.mjs` pattern, counter contrac
 
 **Stack**: Foundry + single-file HTML frontend
 
-Production-ready on-chain poll. Proposals with live vote counts and progress bars, single vote per wallet, owner can close voting, winner displayed.
+On-chain poll. Proposals with live vote counts and progress bars, single vote per wallet, owner can close voting, winner displayed.
 
 ```
 examples/voting-dapp/

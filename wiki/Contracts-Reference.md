@@ -10,7 +10,7 @@ npm i @adi-devtools/contracts
 
 ## Contract templates
 
-These are auditable, production-ready Solidity contracts for the most common ADI Chain use cases. They use standard OpenZeppelin patterns - no ADI-specific quirks.
+These are Solidity contracts for the most common ADI Chain use cases. They use standard OpenZeppelin patterns - no ADI-specific quirks. Nobody has audited them, so get that done before real money goes in.
 
 | Contract | File | What it does |
 |---|---|---|

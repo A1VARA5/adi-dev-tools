@@ -98,6 +98,6 @@ Always use plain `ethers@6` or `viem`. Do NOT use `zksync-ethers` for browser fr
 
 ## Official documentation
 
-- Testnet details: https://docs.adi.foundation/how-to-start/adi-network-testnet-details
-- Mainnet details: https://docs.adi.foundation/how-to-start/adi-network-mainnet-details
-- Quickstart: https://docs.adi.foundation/how-to-start/adi-network-testnet-quickstart
+- Testnet details: https://docs.adi.foundation/adi-networks/adi-testnet
+- Mainnet details: https://docs.adi.foundation/adi-networks/adi-mainnet
+- Quickstart: https://docs.adi.foundation/how-to-start/quickstart

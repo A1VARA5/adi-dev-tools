@@ -1,6 +1,6 @@
 ﻿# Voting dApp - ADI Chain
 
-A production-ready on-chain voting dApp built on ADI Chain. Wallets connect via MetaMask, cast votes, and results are stored permanently on-chain and proved by ADI's ZK rollup.
+An on-chain voting dApp built on ADI Chain. Wallets connect via MetaMask, cast votes, and results are stored permanently on-chain and proved by ADI's ZK rollup.
 
 > **Gas note:** ADI Chain fees are extremely cheap (sub-cent). While this example deploys a `GaslessPaymaster` contract for reference, **ADI Chain OS (Airbender) uses standard EVM transaction types** - ZKSync native AA type-113 transactions are not supported on this stack. Votes are sent as regular EIP-1559 transactions. The `GaslessPaymaster.sol` contract is included as an educational reference for when paymaster support is added in a future protocol version.
 

@@ -110,4 +110,4 @@ The ADI local node (`docker/`) is Linux-only. Windows developers use the public 
 - Testnet: `https://rpc.ab.testnet.adifoundation.ai`
 - Mainnet: `https://rpc.adifoundation.ai`
 
-No local node required. All six examples work on Windows with MetaMask and the public RPC.
+No local node required. All the examples work on Windows with MetaMask and the public RPC.

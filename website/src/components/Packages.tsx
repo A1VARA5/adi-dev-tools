@@ -58,7 +58,7 @@ const client = createPublicClient({ chain: adiTestnet, transport: http() })`,
   {
     id: 'contracts',
     name: '@adi-devtools/contracts',
-    tagline: 'Auditable Solidity templates + typed ABIs and addresses for the ADI system contracts.',
+    tagline: 'Solidity templates + typed ABIs and addresses for the ADI system contracts.',
     install: 'npm install @adi-devtools/contracts',
     npmUrl: 'https://www.npmjs.com/package/@adi-devtools/contracts',
     codeLines: [
