@@ -12,6 +12,7 @@
     "lint": "tsc --noEmit"
   },
   "keywords": ["hardhat", "hardhat-plugin", "adi", "adi-chain", "adi-foundation"],
+  "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -99,6 +99,22 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-4 text-xs text-muted">
             <a
+              href="https://x.com/MAN1FE5TA"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-300 transition-colors"
+            >
+              X @MAN1FE5TA
+            </a>
+            <a
+              href="https://t.me/a1vara5"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-300 transition-colors"
+            >
+              Telegram @a1vara5
+            </a>
+            <a
               href="https://github.com/A1VARA5/adi-dev-tools/blob/main/LICENSE"
               target="_blank"
               rel="noopener noreferrer"

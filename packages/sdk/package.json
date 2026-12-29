@@ -12,6 +12,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "keywords": ["adi", "adi-chain", "adi-foundation", "zkrollup", "evm", "blockchain"],
+  "author": "MANIFESTA (https://x.com/MAN1FE5TA)",
   "license": "MIT",
   "repository": {
     "type": "git",

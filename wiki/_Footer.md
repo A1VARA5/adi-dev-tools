@@ -1,2 +1,2 @@
 ---
-[ADI Dev Tools](https://github.com/A1VARA5/adi-dev-tools) - MIT License - [ADI Foundation](https://docs.adi.foundation) - [Discord](https://discord.gg/dHMNTjwNcM)
+[ADI Dev Tools](https://github.com/A1VARA5/adi-dev-tools) - MIT License - Made by MANIFESTA: [X](https://x.com/MAN1FE5TA), [Telegram](https://t.me/a1vara5) - [ADI docs](https://docs.adi.foundation) - [Discord](https://discord.gg/dHMNTjwNcM)

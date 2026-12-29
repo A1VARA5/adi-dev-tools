@@ -1,5 +1,7 @@
 # ADI Check
 
+Use it here: https://a1vara5.github.io/adi-dev-tools/
+
 Paste an ADI transaction or wallet and find out what really happened.
 
 - **Is it final?** "Success" only means it's in a block. It's final when the proof is verified on Ethereum, and on mainnet that can take an hour or more.
