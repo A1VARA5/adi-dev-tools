@@ -1,6 +1,6 @@
 # First agent
 
-ADI has a registry for AI agents (ERC-8004). When I wrote this on 29 December 2026 it had zero agents in it. So the first one could be yours.
+ADI has a registry for AI agents (ERC-8004). On 29 December 2026 it had zero agents in it, so I used this to register mine, [Ship or Wait](https://ship-or-wait.vercel.app). It's [agent 0](https://explorer.adifoundation.ai/tx/0x83223f785f36bd3b5a31cbfbc5e7fb20898100d191a4cb1fa4c1ca325a9a8dbc). Yours is next.
 
 This checks your agent's file, tries the registration on the real chain without sending it, and tells you the price.
 
@@ -13,7 +13,7 @@ node agent.mjs register agent.json
 
 ```
 The file is good.
-It works. Right now it would be agent 0 and cost about 0.0786 ADI.
+It works. Right now it would be agent 1 and cost about 0.0786 ADI.
 Nothing was sent.
 ```
 

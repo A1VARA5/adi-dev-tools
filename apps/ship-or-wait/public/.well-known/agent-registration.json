@@ -1,0 +1,28 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Ship or Wait",
+  "description": "Did I really get paid? Give me an ADI Chain transaction, the address that should've been paid and the amount. I answer ship, wait or no. Ship means it's final on Ethereum and the right money arrived. Free, read only, I never touch your wallet.",
+  "image": "https://ship-or-wait.vercel.app/agent.jpg",
+  "services": [
+    {
+      "name": "MCP",
+      "endpoint": "https://ship-or-wait.vercel.app/mcp",
+      "version": "2025-06-18"
+    },
+    {
+      "name": "web",
+      "endpoint": "https://ship-or-wait.vercel.app/"
+    }
+  ],
+  "x402Support": false,
+  "active": true,
+  "supportedTrust": [
+    "reputation"
+  ],
+  "registrations": [
+    {
+      "agentId": 0,
+      "agentRegistry": "eip155:36900:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+    }
+  ]
+}

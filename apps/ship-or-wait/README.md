@@ -4,6 +4,8 @@ An AI agent for ADI that answers one question: did I really get paid?
 
 Use it here: https://ship-or-wait.vercel.app
 
+It's agent 0, the first one on ADI's ERC-8004 registry. [Here's the transaction](https://explorer.adifoundation.ai/tx/0x83223f785f36bd3b5a31cbfbc5e7fb20898100d191a4cb1fa4c1ca325a9a8dbc).
+
 You give it a transaction, the address that should've been paid and the amount. It answers:
 
 | | |
@@ -49,6 +51,6 @@ npm test
 npx vercel deploy
 ```
 
-The logic is in [`lib/check.mjs`](lib/check.mjs). The agent's own file is [`public/agent.json`](public/agent.json), made to be registered with [first-agent](../../examples/first-agent).
+The logic is in [`lib/check.mjs`](lib/check.mjs). The agent's own file is [`public/agent.json`](public/agent.json), registered with [first-agent](../../examples/first-agent).
 
 Cat: [Sleeping Cat](https://clevelandart.org/art/1964.255), Cleveland Museum of Art, CC0. Made by MANIFESTA, not by the ADI Foundation.
