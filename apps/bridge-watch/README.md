@@ -2,7 +2,7 @@
 
 Is ADI's bridge working right now? https://adi-bridge-watch.vercel.app
 
-I built it because the bridge was broken for almost a month and I didn't see anybody say it. Since 3 December 2026 a deposit needs about 381,600 gas and ADI's bridge page sends 300,000. I read every ADI deposit from September to 29 December. Before that day all 96 worked, after it all 31 with 300,000 failed. [I told ADI](https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/issues/29).
+I moved some ADI over and the bridge said failed. The ADI was in my wallet the whole time, so I went looking for what happened. Since 3 December 2026 a deposit takes about 381,600 gas and ADI's bridge page gives it 300,000. I went through every ADI deposit from September to 29 December. The 96 before that day were fine. The 31 that got 300,000 after it all say failed. 24 times the ADI still got to the right wallet, and 7 times it was meant for somebody else and went to the sender instead. [I told ADI](https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/issues/29).
 
 ## How it knows
 

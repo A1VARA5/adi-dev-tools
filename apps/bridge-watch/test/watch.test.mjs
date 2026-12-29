@@ -24,3 +24,8 @@ test("an answer it doesn't understand throws", () => {
   assert.throws(() => decide({ error: "down" }, false));
   assert.throws(() => decide(s("banana"), false));
 });
+test("it says where the ADI went, and doesn't say that about other tokens", () => {
+  const now = (amount) => ({ ...s("failing"), deposits: { ...s("failing").deposits, list: Array(3).fill({ result: "failed", amount }) } });
+  assert.match(decide(now("5"), false).text, /sender's own wallet/);
+  assert.doesNotMatch(decide(now(null), false).text, /sender's own wallet/);
+});

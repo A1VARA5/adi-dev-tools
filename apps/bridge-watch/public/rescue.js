@@ -27,7 +27,7 @@ function fee(items) {
 function draw() {
   const { items } = list, sum = items.reduce((n, i) => n + Number(i.amount), 0);
   $("sum").textContent = items.length ? `${sum.toFixed(2)} ADI` : "Nobody's waiting.";
-  $("about").textContent = items.length ? `is waiting in ${people(items.length)} nobody claimed.` : "Every withdrawal I can check has been claimed.";
+  $("about").textContent = items.length ? `is sitting there in ${people(items.length)} nobody claimed.` : "Everybody I can check has their ADI.";
   const done = list.claimedSince + doneHere;
   $("since").textContent = `On ${day(list.since)} there were ${list.waitingThen}. ${done ? `${done >= list.waitingThen ? "All" : done} of them got their ADI since then.` : "None of them has been claimed since then."}`;
   $("all").hidden = items.length < 2;

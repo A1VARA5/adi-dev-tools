@@ -17,16 +17,16 @@
 <div role="status">
 <h1>Is ADI's bridge working?</h1>
 <p class="answer" id="answer">Checking...</p>
-<p id="why">I'm looking at the last deposits on Ethereum and on ADI.</p>
+<p id="why">Looking at what happened to the last few deposits.</p>
 </div>
 <img src="dog.webp" alt="A brown glazed ceramic spaniel, sitting and looking up" width="900" height="744">
 </section>
 <section class="paper watch">
 <div class="side">
-<h2>Mine says failed. Is it gone?</h2>
-<p>No. The ADI goes to your own wallet on ADI Chain, even if you sent it to a different one. Don't send it again, <a href="https://ship-or-wait.vercel.app/where">look where it is first</a>. Really look if you used a smart contract wallet or sent another token, those can end up somewhere else.</p>
-<h2>Why do they fail?</h2>
-<p>ADI's bridge page sends deposits with a gas limit of 300,000. Since 3 December they need about 381,600. I read them all from September to 29 December: before that day all 96 worked, after it all 31 with 300,000 failed. <a href="https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/issues/29">I told ADI.</a></p>
+<h2>Mine says failed</h2>
+<p>So did mine. I moved 1.12 ADI, saw "failed" and thought it was gone, and it was in my wallet on ADI Chain the whole time. Don't send it again, <a href="https://ship-or-wait.vercel.app/where">check where yours is</a>. Really check if you used a smart contract wallet or sent some other token, those can end up somewhere else.</p>
+<h2>What's broken?</h2>
+<p>ADI's bridge page gives every deposit 300,000 gas. Since 3 December it takes about 381,600, so it runs out on the last step. I went through every deposit from September to 29 December. The 96 before that day were fine. The 31 that got 300,000 after it all failed. <a href="https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/issues/29">I told ADI.</a></p>
 <h2>And back to Ethereum?</h2>
 <p id="back">Checking...</p>
 </div>
@@ -39,16 +39,16 @@
 </div>
 </section>
 <section class="intro">
-<h2>People forget their ADI on the way back. You can send it to them.</h2>
-<p>When you move ADI back to Ethereum it doesn't arrive by itself. You have to come back and claim it, and some people never did.</p>
+<h2>Some people forget to claim their ADI</h2>
+<p>If you move ADI back to Ethereum you have to come back and claim it. Some people never do and it just sits there. Anybody can send it to them, so here's a button for that.</p>
 </section>
 <section class="paper">
 <div class="side">
 <div class="lead">
 <p class="big" id="sum">Looking...</p>
-<p id="about">I'm asking ADI and Ethereum who's still waiting.</p>
+<p id="about">Asking ADI and Ethereum who's still waiting.</p>
 <p class="soft" id="since"></p>
-<p class="soft">I sent those 22 myself the same day. Proof: <a href="https://etherscan.io/tx/0xfd11a90e815a1a0ba32e25a2f920f3cc5698d2f3fd217f7e72643b10adc4eafe" rel="noreferrer">7 ADI to one wallet</a>, <a href="https://etherscan.io/tx/0x01908098f54e123fac9f001a26e43b9dfa84e8fad214fc3ac92391a2b9841940" rel="noreferrer">2.12 ADI to the other 21</a>.</p>
+<p class="soft">I sent those 22 the same day: <a href="https://etherscan.io/tx/0xfd11a90e815a1a0ba32e25a2f920f3cc5698d2f3fd217f7e72643b10adc4eafe" rel="noreferrer">7 ADI to one wallet</a>, <a href="https://etherscan.io/tx/0x01908098f54e123fac9f001a26e43b9dfa84e8fad214fc3ac92391a2b9841940" rel="noreferrer">2.12 ADI to the other 21</a>.</p>
 </div>
 <div class="act">
 <button type="button" id="all" hidden>Send all</button>
@@ -65,15 +65,15 @@
 <div class="how">
 <div>
 <h3>Can I keep it?</h3>
-<p>No. ADI's bridge contract pays the wallet that was picked when the ADI left, whoever presses the button. You pay the Ethereum fee and get nothing back.</p>
+<p>No. The bridge only pays the wallet that was picked when the ADI left, no matter who presses Send. You pay the fee and get nothing for it.</p>
 </div>
 <div>
 <h3>What does my wallet sign?</h3>
-<p>One transaction that sends 0 ETH to <a href="https://etherscan.io/address/0x5E5a72077dFB354Dfe61200b8f31fa491F9B9Cea">ADI's bridge contract</a>, or to <a href="https://etherscan.io/address/0xcA11bde05977b3631167028862bE2a173976CA11">Multicall3</a> when it's several at once. If your wallet shows a token approval or an amount of ETH, say no.</p>
+<p>One transaction with 0 ETH in it, to <a href="https://etherscan.io/address/0x5E5a72077dFB354Dfe61200b8f31fa491F9B9Cea">ADI's bridge contract</a>, or to <a href="https://etherscan.io/address/0xcA11bde05977b3631167028862bE2a173976CA11">Multicall3</a> if you send a few at once. If your wallet asks for a token approval or any ETH, say no.</p>
 </div>
 <div>
 <h3>Is one of these mine?</h3>
-<p>Then press Send on your line, or don't, somebody else might. I'll never message you about it. If anybody does and wants a fee or your seed phrase, they're a scammer.</p>
+<p>If you see your wallet in the list, press Send. I'll never message you about it. Anybody who does and wants a fee or your seed phrase is scamming you.</p>
 </div>
 </div>
 <noscript><p>This page needs JavaScript to ask both chains.</p></noscript>

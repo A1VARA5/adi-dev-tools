@@ -7,11 +7,14 @@ export function decide(now, reported) {
   const d = now?.deposits, w = now?.withdrawals;
   if (!["failing", "stuck", "mixed", "working", "quiet"].includes(d?.state) || !["working", "late"].includes(w?.state)) throw new Error("I don't understand the answer: " + JSON.stringify(now).slice(0, 200));
   const wrong = [];
-  if (d.state === "failing" && d.inARow > 1) wrong.push(`The last ${d.inARow} deposits to ADI Chain failed. ${d.lastWorked ? `The last one that worked was on ${d.lastWorked.slice(0, 10)}.` : `None worked in the last ${now.days ?? 14} days.`}`);
-  if (d.state === "stuck") wrong.push("A deposit left Ethereum and didn't arrive on ADI Chain.");
-  if (w.state === "late") wrong.push(`ADI hasn't proven anything to Ethereum for ${Math.floor(w.minutes / 60)} hours, so withdrawals are waiting.`);
+  if (d.state === "failing" && d.inARow > 1) {
+    const justAdi = d.list?.length && d.list.slice(0, d.inARow).every((x) => x.amount !== null);
+    wrong.push(`The last ${d.inARow} deposits to ADI Chain say failed.${justAdi ? " The ADI still gets to the sender's own wallet, but if it was meant for somebody else they get nothing." : ""}`);
+  }
+  if (d.state === "stuck") wrong.push("Somebody's deposit left Ethereum more than 30 minutes ago and still isn't on ADI Chain.");
+  if (w.state === "late") wrong.push(`ADI hasn't proven anything to Ethereum for ${Math.floor(w.minutes / 60)} hours, so nobody can claim new withdrawals.`);
   if (wrong.length) return { act: reported ? "nothing" : "open", text: wrong.join("\n\n") };
-  if (reported && d.state === "working") return { act: "close", text: "Working again. The last deposits arrived and withdrawals are getting proven." };
+  if (reported && d.state === "working") return { act: "close", text: "It works again. The last few deposits got there fine." };
   return { act: "nothing", text: `deposits ${d.state}, withdrawals ${w.state}` };
 }
 

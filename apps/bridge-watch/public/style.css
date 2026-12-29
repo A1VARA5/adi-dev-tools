@@ -36,7 +36,7 @@ footer{margin-top:clamp(36px,5vw,60px);color:var(--soft);font-size:16px}
 @media(max-width:480px){td,th{padding-right:8px;font-size:16px}.n{font-size:1.05rem}button.one{padding:9px 13px}}
 @media(min-width:901px){.paper:has(#list[hidden]){grid-template-columns:1fr 1.1fr;grid-template-areas:"side how"}.paper:has(#list[hidden]) .how{border:0;padding:0}}
 .top h1{font-size:clamp(1.7rem,3.2vw,2.6rem);margin:0 0 10px}
-.answer{font-size:clamp(3.6rem,11vw,8.5rem);font-weight:700;line-height:.95;letter-spacing:-.045em;color:var(--yellow);margin:0 0 18px;max-width:none}
+.answer{font-size:clamp(2.9rem,6.6vw,5.6rem);font-weight:700;line-height:.98;letter-spacing:-.04em;color:var(--yellow);margin:0 0 18px;max-width:11ch;text-wrap:balance}
 .top p:last-child{font-size:1.25rem;margin-bottom:28px}
 .paper.watch{grid-template-areas:"side list";grid-template-columns:1fr 1.1fr;grid-template-rows:none}
 .watch .side p{margin:0 0 24px}.watch .side p:last-child{margin:0}
