@@ -42,6 +42,12 @@ function getEthereum(): EIP1193Provider {
   return eth;
 }
 
+/** 4902 means the wallet doesn't have the chain yet. MetaMask sometimes hides it inside a -32603. */
+function isUnknownChain(error: unknown): boolean {
+  const e = error as { code?: number; data?: { originalError?: { code?: number } } } | null;
+  return e?.code === 4902 || e?.data?.originalError?.code === 4902;
+}
+
 /**
  * Asks MetaMask (or any EIP-1193 wallet) to switch to ADI Testnet.
  * If the chain is not yet in the wallet it will call wallet_addEthereumChain first.
@@ -57,8 +63,7 @@ export async function switchToADITestnet(): Promise<void> {
       params: [{ chainId: ADI_TESTNET.chainIdHex }],
     });
   } catch (switchError: unknown) {
-    // Error code 4902 = chain not yet added to wallet
-    if ((switchError as { code?: number }).code === 4902) {
+    if (isUnknownChain(switchError)) {
       await addADITestnet();
     } else {
       throw switchError;
@@ -81,7 +86,7 @@ export async function switchToADIMainnet(): Promise<void> {
       params: [{ chainId: ADI_MAINNET.chainIdHex }],
     });
   } catch (switchError: unknown) {
-    if ((switchError as { code?: number }).code === 4902) {
+    if (isUnknownChain(switchError)) {
       await addADIMainnet();
     } else {
       throw switchError;

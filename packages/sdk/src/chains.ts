@@ -1,7 +1,7 @@
 /**
  * ADI Chain network constants — sourced directly from
- * https://docs.adi.foundation/how-to-start/adi-network-mainnet-details
- * https://docs.adi.foundation/how-to-start/adi-network-testnet-details
+ * https://docs.adi.foundation/adi-networks/adi-mainnet
+ * https://docs.adi.foundation/adi-networks/adi-testnet
  */
 
 export interface ADINetwork {
@@ -65,15 +65,44 @@ export const ADI_TESTNET: ADINetwork = {
 } as const;
 
 /**
- * ERC-4337 Account Abstraction EntryPoints deployed on ADI Chain.
+ * ERC-4337 EntryPoints, same address on mainnet and testnet.
+ * ADI runs no bundler and no paymaster, so bring your own or use a provider that supports the chain.
  * Source: https://docs.adi.foundation/how-to-start/gas-abstraction-and-account-abstraction
  *
- * Note: ERC-7702 is NOT supported. Bundler safe-mode doesn't work
- * (missing debug_traceCall on the public RPC).
+ * For most "gasless" or "one click" ideas EIP-7702 is the simpler road and it works on both
+ * networks. See ./delegation.ts.
  */
 export const AA_ENTRY_POINTS = {
+  /** Legacy. There, but don't build on it. */
+  v06: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789",
   v07: "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
   v08: "0x4337084d9e255ff0702461cf8895ce9e3b5ff108",
+} as const;
+
+/** Useful contracts on ADI itself. The first four are on both networks. */
+export const L2_CONTRACTS = {
+  permit2: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  multicall3: "0xcA11bde05977b3631167028862bE2a173976CA11",
+  wadi: "0xBa7A1DA3d3C9F9bE5A1A56d25014932C9166D09C",
+  entryPointV07: AA_ENTRY_POINTS.v07,
+  /** Mainnet only, 6 decimals */
+  ddsc: "0x1211f0cfe66739433c1330e21f4951B80E813479",
+  /** Mainnet only, symbol USDC.e, 6 decimals */
+  usdc: "0x9cb8142aEBBcdc60AF7c97Af897A67A8f3CA71C2",
+} as const;
+
+/** ERC-8004 agent registries. Mainnet only, there are none on testnet. */
+export const ERC8004_REGISTRIES = {
+  identity: "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  reputation: "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
+  validation: "0x8004Cc8439f36fd5F9F049D9fF86523Df6dAAB58",
+} as const;
+
+/** Safe multisig. Keep the /api on the end, the bare host answers 403. */
+export const SAFE = {
+  app: "https://safe.adifoundation.ai/",
+  mainnetTxService: "https://transaction-adi.safe.protofire.io/api",
+  testnetTxService: "https://transaction-adi-testnet.safe.protofire.io/api",
 } as const;
 
 /**

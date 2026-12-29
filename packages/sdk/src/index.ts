@@ -18,8 +18,23 @@ export {
   ADI_MAINNET,
   AA_ENTRY_POINTS,
   L1_TOKEN_CONTRACTS,
+  L2_CONTRACTS,
+  ERC8004_REGISTRIES,
+  SAFE,
   type ADINetwork,
 } from "./chains.js";
+
+// Is it final? Whose code runs in this wallet?
+export {
+  getTransactionFinality,
+  getFinalityStatus,
+  isFinal,
+  type Finality,
+  type FinalityStage,
+  type FinalityStatus,
+  type RpcSender,
+} from "./finality.js";
+export { getDelegate, parseDelegation, checkAuthorizations, type AuthorizationCheck } from "./delegation.js";
 
 // ethers.js / viem providers
 export {
