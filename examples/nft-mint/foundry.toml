@@ -7,4 +7,4 @@ optimizer = true
 
 [rpc_endpoints]
 adi_testnet = "https://rpc.ab.testnet.adifoundation.ai"
-adi_mainnet = "https://rpc.ab.mainnet.adifoundation.ai"
+adi_mainnet = "https://rpc.adifoundation.ai"

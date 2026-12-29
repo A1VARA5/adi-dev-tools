@@ -87,7 +87,7 @@ npm run deploy:mainnet
 | Network | Chain ID | RPC |
 |---|---|---|
 | ADI Testnet | 99999 | `https://rpc.ab.testnet.adifoundation.ai` |
-| ADI Mainnet | 36900 | `https://rpc.ab.mainnet.adifoundation.ai` |
+| ADI Mainnet | 36900 | `https://rpc.adifoundation.ai` |
 
 ## Why `deploy.mjs` instead of `hardhat ignition deploy`?
 

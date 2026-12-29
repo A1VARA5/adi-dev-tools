@@ -14,7 +14,7 @@ A minimal DAO with on-chain governance and treasury on ADI Chain Testnet. Member
 
 - [Foundry](https://book.getfoundry.sh/getting-started/installation) installed
 - MetaMask with ADI Testnet (the frontend will prompt you to add it)
-- A funded testnet wallet - get ADI from the [faucet](https://faucet.adifoundation.ai)
+- A funded testnet wallet - get ADI from the [faucet](http://faucet.ab.testnet.adifoundation.ai)
 
 ## Deploy the contract
 

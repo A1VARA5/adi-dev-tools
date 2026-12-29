@@ -20,12 +20,12 @@ const NETWORK = process.env.NETWORK ?? "testnet";
 
 const RPC_URLS = {
   testnet: "https://rpc.ab.testnet.adifoundation.ai",
-  mainnet: "https://rpc.ab.mainnet.adifoundation.ai",
+  mainnet: "https://rpc.adifoundation.ai",
 };
 
 const EXPLORER_URLS = {
   testnet: "https://explorer.ab.testnet.adifoundation.ai",
-  mainnet: "https://explorer.ab.mainnet.adifoundation.ai",
+  mainnet: "https://explorer.adifoundation.ai",
 };
 
 const PRIVATE_KEY_ENV = NETWORK === "mainnet" ? "MAINNET_PRIVATE_KEY" : "TESTNET_PRIVATE_KEY";
