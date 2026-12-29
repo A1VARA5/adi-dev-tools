@@ -10,7 +10,9 @@
 
 The missing developer ecosystem for [ADI Chain](https://docs.adi.foundation) - a ZK rollup L2 secured by Ethereum.
 
-ADI Chain is fully EVM-compatible but had zero developer-facing tooling. This monorepo fills every gap.
+SDK, Hardhat plugin, starter app, contract templates and six examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
+
+**New: [ADI Check](apps/adi-check)**, paste a transaction or a wallet and see if it's really final, and whose code runs in it.
 
 ---
 
@@ -183,7 +185,7 @@ Both files use ethers.js from CDN. No build step, no bundler, no framework.
 
 ## System contract ABIs
 
-`@adi-devtools/contracts` ships a `/system` subpath with typed TypeScript exports for every ADI Chain system contract address and ABI.
+`@adi-devtools/contracts` ships a `/system` subpath with typed addresses and ABIs for the system contracts. Some of them have no code on ADI, those are marked deprecated.
 
 > **Warning:** **Before using these ABIs, read this:** Most system contracts are bootloader-internal and cannot be called via `eth_call` from outside the chain. Calling them returns `0x` or reverts silently. The table below marks each one clearly. For the majority of dApp use cases (reading balances, block numbers, gas prices) you do **not** need these - use `provider.getBalance()`, `provider.getBlockNumber()`, and `provider.getFeeData()` instead.
 >
@@ -217,11 +219,11 @@ const provider = new ethers.JsonRpcProvider("https://rpc.ab.testnet.adifoundatio
 
 | Contract | Callable externally? | Use case |
 |---|---|---|
-| `BASE_TOKEN_ADDRESS` / `BASE_TOKEN_ABI` | Yes - `withdraw`, `withdrawWithMessage` | Withdraw ADI from L2 to L1. Note: `balanceOf` takes `uint256`, not `address` - use `provider.getBalance(address)` for normal balance reads |
-| `NONCE_HOLDER_ADDRESS` / `NONCE_HOLDER_ABI` | Yes - `getMinNonce`, `getRawNonce` | Useful only for custom smart account factories |
+| `BASE_TOKEN_ADDRESS` / `BASE_TOKEN_ABI` | Yes - `withdraw`, `withdrawWithMessage` | Withdraw ADI from L2 to L1. `balanceOf`, `name` and `symbol` revert on ADI, use `provider.getBalance(address)` |
+| `NONCE_HOLDER_ADDRESS` / `NONCE_HOLDER_ABI` | No. There is no code at that address on ADI | Read nonces with `provider.getTransactionCount()` |
 | `SYSTEM_CONTEXT_ADDRESS` / `SYSTEM_CONTEXT_ABI` | No (bootloader-internal) | Use in Solidity contracts only. Off-chain: use `provider.getNetwork()`, `provider.getFeeData()`, `provider.getBlockNumber()` |
 | `L1_MESSENGER_ADDRESS` / `L1_MESSENGER_ABI` | Yes - `sendToL1` | Send L2-to-L1 messages - ZK-proved in the batch |
-| `CONTRACT_DEPLOYER_ADDRESS` / `CONTRACT_DEPLOYER_ABI` | Yes - `getNewAddressCreate2`, `getAccountInfo` | Compute CREATE2 addresses before deploying |
+| `CONTRACT_DEPLOYER_ADDRESS` / `CONTRACT_DEPLOYER_ABI` | No. There is no code at that address on ADI | For CREATE2 use `ethers.getCreate2Address()` |
 | `PAYMASTER_ABI` | (future) | Interface for paymaster contracts - **bootloader does not invoke paymasters on current ADI Chain OS** |
 | `PAYMASTER_FLOW_ABI` | (future) | Encodes paymaster input selector - only relevant when paymaster support is active |
 
@@ -259,10 +261,10 @@ await tx.wait();
 ### Compute a CREATE2 address before deploying
 
 ```typescript
-import { CONTRACT_DEPLOYER_ADDRESS, CONTRACT_DEPLOYER_ABI } from "@adi-devtools/contracts/system";
+import { ethers } from "ethers";
 
-const deployer = new ethers.Contract(CONTRACT_DEPLOYER_ADDRESS, CONTRACT_DEPLOYER_ABI, provider);
-const address = await deployer.getNewAddressCreate2(sender, bytecodeHash, salt, constructorInput);
+// ADI is EVM equivalent, so the normal formula works. No system contract needed.
+const address = ethers.getCreate2Address(factory, salt, ethers.keccak256(initCode));
 ```
 
 > **Note:** `SYSTEM_CONTEXT_ABI` functions (`chainId`, `gasPrice`, `getBlockNumber`, etc.) are bootloader-internal - they are designed for Solidity contracts calling them on-chain, not for external `eth_call`. For off-chain scripts use the provider directly: `provider.getNetwork()`, `provider.getFeeData()`, `provider.getBlockNumber()`.
@@ -283,6 +285,41 @@ console.log("Chain ID:", ADI_TESTNET.chainId); // 99999
 await switchToADITestnet();
 ```
 
+### Is it really final?
+
+A mined transaction on ADI is in a block, that's all. It's final when the proof is verified on Ethereum.
+
+```typescript
+import { isFinal, getTransactionFinality } from "@adi-devtools/sdk";
+
+await getTransactionFinality(provider, hash); // { stage: "pending" | "committed" | "executed", ... }
+await isFinal(provider, hash);                // use this before you release money
+```
+
+### EIP-7702 (one click wallets, batching, session keys)
+
+It works on mainnet and testnet. The nasty part is that a transaction can say success while the delegation was skipped, for example because of an old nonce. So check the wallet, not the status.
+
+```typescript
+import { getDelegate, checkAuthorizations } from "@adi-devtools/sdk";
+
+await getDelegate(provider, wallet);      // the contract whose code runs there, or null
+await checkAuthorizations(provider, hash);
+// [{ authority, delegate, applied: false, reason: "it was signed with nonce 0, the wallet needed 2062" }]
+```
+
+That last line is a real transaction on testnet, [this one](https://explorer.ab.testnet.adifoundation.ai/tx/0xbb4b0e1d4b1fdba3d066de9a4bc2d69bf0151dc67f6017fd7a41f79ef20a8ab9). These functions are in SDK 0.2.0. If npm still gives you 0.1.0, build it from this repo.
+
+---
+
+## Is this repo still right?
+
+```bash
+pnpm install && pnpm --filter @adi-devtools/sdk build && pnpm facts
+```
+
+It asks both networks about the contracts, RPC methods and ADI links we mention, with no key and no money. It runs on GitHub every day and goes red when something stops being true. On the first run it caught our own starter template sending mainnet deploys to an address that doesn't exist, so yes, it was needed.
+
 ---
 
 ## Network
@@ -292,12 +329,12 @@ ADI Chain mainnet launched March 2026. Both networks are live.
 | | Testnet | Mainnet |
 |---|---|---|
 | Chain ID | `99999` | `36900` |
-| RPC | `https://rpc.ab.testnet.adifoundation.ai` | `https://rpc.ab.mainnet.adifoundation.ai` |
+| RPC | `https://rpc.ab.testnet.adifoundation.ai` | `https://rpc.adifoundation.ai` |
 | Explorer | `https://explorer.ab.testnet.adifoundation.ai` | `https://explorer.adifoundation.ai` |
 | Faucet | `http://faucet.ab.testnet.adifoundation.ai` | - |
-| Bridge | `https://bridge.testnet.adifoundation.ai` | - |
+| Bridge | `https://bridge.ab.testnet.adifoundation.ai` | `https://bridge.adifoundation.ai` |
 
-> **Windows developers**: The public RPC endpoints above are all you need. The local ADI node (`docker/`) is Linux-only and is not intended for general use - ADI Foundation runs its own prover infrastructure and is not planning external node providers for the foreseeable future.
+> **Windows developers**: The public RPC endpoints above are all you need. The local ADI node (`docker/`) is Linux-only. You can [run your own external node](https://docs.adi.foundation/how-to-start/run-your-own-node), and Alchemy and NowNodes have endpoints too.
 
 ---
 

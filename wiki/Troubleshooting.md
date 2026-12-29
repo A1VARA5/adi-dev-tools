@@ -246,7 +246,7 @@ const tx = await signer.sendTransaction({ to, value, data, customData: { ... } }
 <details>
 <summary><strong>BASE_TOKEN_ABI.balanceOf returns garbage or throws</strong></summary>
 
-`balanceOf` on the base token system contract takes `uint256`, not `address`. Do not call it directly. Use:
+`balanceOf` on the base token system contract reverts on ADI, on both networks. Use:
 
 ```typescript
 const balance = await provider.getBalance("0xYourAddress");

@@ -116,16 +116,16 @@ import {
 | Contract | Callable externally? | Use case |
 |---|---|---|
 | `BASE_TOKEN` | Yes - `withdraw`, `withdrawWithMessage` | Withdraw ADI from L2 to L1 |
-| `NONCE_HOLDER` | Yes - `getMinNonce`, `getRawNonce` | Custom smart account nonce management |
+| `NONCE_HOLDER` | No. There is no code at that address on ADI | Read nonces with `provider.getTransactionCount()` |
 | `SYSTEM_CONTEXT` | No (bootloader-internal) | Use in Solidity only. Off-chain: use provider methods |
 | `L1_MESSENGER` | Yes - `sendToL1` | Send ZK-proved L2-to-L1 messages |
-| `CONTRACT_DEPLOYER` | Yes - `getNewAddressCreate2`, `getAccountInfo` | Compute CREATE2 addresses pre-deploy |
+| `CONTRACT_DEPLOYER` | No. There is no code at that address on ADI | For CREATE2 use `ethers.getCreate2Address()` |
 | `PAYMASTER_ABI` | Future (AA_ENABLED=false) | Paymaster interface - not invoked on current OS |
 | `PAYMASTER_FLOW_ABI` | Future (AA_ENABLED=false) | Encodes paymaster input selector |
 
 ### Critical trap: BASE_TOKEN balanceOf
 
-`BASE_TOKEN_ABI.balanceOf(uint256)` takes a **uint256**, not an address. Calling it with an address will fail.
+`BASE_TOKEN_ABI.balanceOf` reverts on ADI, on both networks.
 
 For reading ADI balances always use:
 
@@ -147,10 +147,10 @@ await tx.wait();
 ### Compute a CREATE2 address before deploying
 
 ```typescript
-import { CONTRACT_DEPLOYER_ADDRESS, CONTRACT_DEPLOYER_ABI } from "@adi-devtools/contracts/system";
+import { ethers } from "ethers";
 
-const deployer = new ethers.Contract(CONTRACT_DEPLOYER_ADDRESS, CONTRACT_DEPLOYER_ABI, provider);
-const predicted = await deployer.getNewAddressCreate2(sender, bytecodeHash, salt, constructorInput);
+// ADI is EVM equivalent, so the normal formula works. No system contract needed.
+const address = ethers.getCreate2Address(factory, salt, ethers.keccak256(initCode));
 ```
 
 ### Gasless transactions (future)

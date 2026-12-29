@@ -33,7 +33,9 @@ What does NOT work:
 | `customData` field on transactions | Ignored / rejected | Use plain transactions |
 | `zksync-ethers` in browser | Broken | CDN bundle is Node.js-only |
 | `eth_getBlockByTag("pending")` | Not supported | Do not use Hardhat Ignition directly |
-| `zks_*` RPC methods | Not implemented | Including `zks_getBaseTokenL1Address` |
+| `zks_getBaseTokenL1Address` | Not implemented | Other `zks_*` methods do work, the finality ones are worth knowing, see below |
+| Blobs (EIP-4844) | Not supported | |
+| Set-code transactions (EIP-7702) | **Work, both networks** | See [[EIP 7702]] |
 
 ---
 
@@ -67,11 +69,11 @@ ADI Chain inherits a ZKSync-style system contract layout. Most are bootloader-in
 
 | Contract | Address export | Callable externally? |
 |---|---|---|
-| Base Token (ADI) | `BASE_TOKEN_ADDRESS` | Yes - `withdraw`, `withdrawWithMessage` only; `balanceOf(uint256)` not `balanceOf(address)` |
-| Nonce Holder | `NONCE_HOLDER_ADDRESS` | Yes - for custom smart account nonce management |
+| Base Token (ADI) | `BASE_TOKEN_ADDRESS` | Yes - `withdraw`, `withdrawWithMessage` only; `balanceOf` reverts |
+| Nonce Holder | `NONCE_HOLDER_ADDRESS` | No. There is no code at that address on ADI |
 | System Context | `SYSTEM_CONTEXT_ADDRESS` | No - returns `0x` via `eth_call` |
 | L1 Messenger | `L1_MESSENGER_ADDRESS` | Yes - `sendToL1` for L2-to-L1 messages |
-| Contract Deployer | `CONTRACT_DEPLOYER_ADDRESS` | Yes - `getNewAddressCreate2`, `getAccountInfo` |
+| Contract Deployer | `CONTRACT_DEPLOYER_ADDRESS` | No. There is no code at that address on ADI |
 
 All addresses and ABIs are exported from `@adi-devtools/contracts/system`. See [[Contracts Reference]] for usage details.
 
@@ -85,13 +87,20 @@ ADI Chain uses the native ADI token for gas. The gas model is standard EIP-1559:
 - `maxFeePerGas` and `maxPriorityFeePerGas` are supported
 - Gas estimation via `provider.estimateGas()` works correctly
 
-ADI Foundation operates the sequencer and prover. There are no external node providers and none are planned.
+ADI Foundation operates the sequencer and prover. You can also [run your own external node](https://docs.adi.foundation/how-to-start/run-your-own-node), or use Alchemy or NowNodes.
 
 ---
 
 ## L1 finalisation
 
-Transactions reach L1 finality when the batch containing them is proved and verified on Ethereum. The proving time depends on prover throughput operated by ADI Foundation. For dApp development, standard `tx.wait()` and `receipt.blockNumber` are sufficient - you do not need to wait for L1 finality for normal use cases.
+Transactions reach L1 finality when the batch containing them is proved and verified on Ethereum. The proving time depends on prover throughput operated by ADI Foundation. For showing "done" in a UI, `tx.wait()` is fine. For anything you can't take back, like releasing money or crediting a deposit, wait until it's executed:
+
+```typescript
+import { getADIProvider, isFinal } from "@adi-devtools/sdk";
+await isFinal(getADIProvider("mainnet"), txHash); // true only once the proof is verified on Ethereum
+```
+
+Mainnet batches were sealed about once an hour when ADI measured it, so expect to wait. Don't use the `finalized` block tag for this, [ADI's own docs](https://docs.adi.foundation/references/json-rpc-api/finality) say it doesn't match the executed block.
 
 ---
 

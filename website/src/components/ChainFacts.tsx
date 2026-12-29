@@ -19,8 +19,8 @@ const NETWORKS = [
     rows: [
       { k: 'Chain ID',     v: '36900',                                             mono: true },
       { k: 'Chain ID Hex', v: '0x9024',                                            mono: true },
-      { k: 'RPC URL',      v: 'https://rpc.ab.mainnet.adifoundation.ai',           mono: true, copy: true },
-      { k: 'Explorer',     v: 'https://explorer.ab.mainnet.adifoundation.ai',      mono: true, link: true },
+      { k: 'RPC URL',      v: 'https://rpc.adifoundation.ai',           mono: true, copy: true },
+      { k: 'Explorer',     v: 'https://explorer.adifoundation.ai',      mono: true, link: true },
       { k: 'Currency',     v: 'ADI (18 decimals)',                                 mono: false },
     ],
   },

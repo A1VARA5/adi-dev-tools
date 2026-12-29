@@ -25,6 +25,7 @@
 
 ### Reference
 - [[ADI Chain Internals]]
+- [[EIP 7702]]
 - [[Troubleshooting]]
 
 ---
