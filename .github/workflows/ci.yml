@@ -48,6 +48,9 @@ jobs:
       - name: Build create-adi-app
         run: pnpm --filter create-adi-app build
 
+      - name: Test create-adi-app
+        run: pnpm --filter create-adi-app test
+
       # Type-check (no-emit) acts as lint for TypeScript projects
       - name: Lint @adi-devtools/sdk
         run: pnpm --filter @adi-devtools/sdk lint
