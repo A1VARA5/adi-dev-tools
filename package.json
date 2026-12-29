@@ -15,7 +15,7 @@
     "clean": "pnpm -r clean --if-present"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.1",
     "solc": "0.8.24",
     "typescript": "^5.4.0"
   },
@@ -26,5 +26,10 @@
   "homepage": "https://github.com/A1VARA5/adi-dev-tools#readme",
   "bugs": {
     "url": "https://github.com/A1VARA5/adi-dev-tools/issues"
+  },
+  "pnpm": {
+    "overrides": {
+      "solc>tmp": "^0.2.6"
+    }
   }
 }

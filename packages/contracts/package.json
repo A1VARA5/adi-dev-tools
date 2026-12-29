@@ -41,7 +41,7 @@
     "url": "https://github.com/A1VARA5/adi-dev-tools/issues"
   },
   "devDependencies": {
-    "rimraf": "^5.0.0",
+    "rimraf": "^6.0.0",
     "typescript": "^5.4.0"
   }
 }
