@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/**
+/*
  * @title ADIFaucet
  * @notice Testnet token faucet for ADI Chain.
  *         Drips a fixed amount of ADI (or any ERC-20 token) to callers on a cooldown.

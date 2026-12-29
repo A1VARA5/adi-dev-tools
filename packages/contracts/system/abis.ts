@@ -121,7 +121,7 @@ export const BASE_TOKEN_ABI = [
  * Nonce storage for all accounts.
  * Custom smart accounts use this to manage their transaction nonces.
  *
- * ⚠️  External callability: getMinNonce() and getKeyedNonce() can be called via eth_call.
+ * Nothing to call on ADI: there is no code at the nonce holder address. Use eth_getTransactionCount.
  *     isNonceUsed() and deployment/increment functions are restricted to system callers.
  * For simple nonce reads, prefer: provider.getTransactionCount(address)
  */

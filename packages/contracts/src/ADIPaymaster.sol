@@ -8,9 +8,9 @@ pragma solidity ^0.8.24;
  *
  * @dev Important ADI-specific notes:
  *      - ADI uses ADI token as the native gas token, NOT ETH.
- *      - ERC-4337 Account Abstraction is supported via Pimlico.
- *      - ERC-7702 is NOT supported on ADI Chain.
- *      - Bundlers must run in non-safe mode (debug_traceCall not available on public RPC).
+ *      - The ERC-4337 EntryPoints are deployed, but ADI runs no bundler and no paymaster.
+ *        Bring your own bundler, or a provider that supports chain 36900 or 99999.
+ *      - EIP-7702 works on mainnet and testnet and is often the simpler road.
  *
  *      EntryPoint addresses (same on testnet and mainnet):
  *        v0.7 — 0x0000000071727De22E5E9d8BAf0edAc6f37da032

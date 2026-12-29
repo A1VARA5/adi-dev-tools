@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/**
+/*
  * @title ADIVoting
  * @notice Simple on-chain voting contract for ADI Chain.
  *         One wallet = one vote per proposal. Votes are public on-chain.

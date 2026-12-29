@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/**
+/*
  * @title ADINFT
  * @notice ERC-721 NFT template for ADI Chain.
  *         ADI's low fees make NFT minting practical at scale.

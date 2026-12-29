@@ -1,7 +1,9 @@
 /**
  * ADI Chain system contract addresses.
  *
- * These are identical on every ZKsync-based chain (testnet and mainnet).
+ * These come from the ZKsync Era layout. ADI runs ZKsync OS, which only has code at some of them.
+ * Checked on both networks on 2026-12-29 with eth_getCode: the ones marked deprecated below are
+ * empty on ADI, so calling them returns nothing. They stay exported so old imports don't break.
  * Source: ADI-Stack-Contracts/system-contracts/contracts/Constants.sol
  *
  * System contracts live in the kernel space (addresses < 0xffff).
@@ -14,27 +16,27 @@
 export const BOOTLOADER_FORMAL_ADDRESS =
   "0x0000000000000000000000000000000000008001" as const;
 
-/** Stores contract bytecode hashes for every deployed account. */
+/** Stores contract bytecode hashes for every deployed account. @deprecated No code at this address on ADI. */
 export const ACCOUNT_CODE_STORAGE_ADDRESS =
   "0x0000000000000000000000000000000000008002" as const;
 
-/** Stores transaction nonces and deployment nonces for all accounts. */
+/** Stores transaction nonces and deployment nonces for all accounts. @deprecated No code at this address on ADI. */
 export const NONCE_HOLDER_ADDRESS =
   "0x0000000000000000000000000000000000008003" as const;
 
-/** Tracks bytecode hashes that are known to the sequencer. */
+/** Tracks bytecode hashes that are known to the sequencer. @deprecated No code at this address on ADI. */
 export const KNOWN_CODES_STORAGE_ADDRESS =
   "0x0000000000000000000000000000000000008004" as const;
 
-/** Stores immutable variables for contracts. */
+/** Stores immutable variables for contracts. @deprecated No code at this address on ADI. */
 export const IMMUTABLE_SIMULATOR_ADDRESS =
   "0x0000000000000000000000000000000000008005" as const;
 
-/** Responsible for deploying all smart contracts on ADI Chain. */
+/** Responsible for deploying all smart contracts on ADI Chain. @deprecated No code at this address on ADI. */
 export const CONTRACT_DEPLOYER_ADDRESS =
   "0x0000000000000000000000000000000000008006" as const;
 
-/** Can force-deploy bytecode to any address during protocol upgrades. */
+/** Can force-deploy bytecode to any address during protocol upgrades. @deprecated No code at this address on ADI. */
 export const FORCE_DEPLOYER_ADDRESS =
   "0x0000000000000000000000000000000000008007" as const;
 
@@ -42,7 +44,7 @@ export const FORCE_DEPLOYER_ADDRESS =
 export const L1_MESSENGER_ADDRESS =
   "0x0000000000000000000000000000000000008008" as const;
 
-/** Handles msg.value forwarding in system calls. */
+/** Handles msg.value forwarding in system calls. @deprecated No code at this address on ADI. */
 export const MSG_VALUE_SIMULATOR_ADDRESS =
   "0x0000000000000000000000000000000000008009" as const;
 
@@ -58,15 +60,15 @@ export const BASE_TOKEN_ADDRESS =
 export const SYSTEM_CONTEXT_ADDRESS =
   "0x000000000000000000000000000000000000800b" as const;
 
-/** Utilities used by the bootloader for transaction validation. */
+/** Utilities used by the bootloader for transaction validation. @deprecated No code at this address on ADI. */
 export const BOOTLOADER_UTILITIES_ADDRESS =
   "0x000000000000000000000000000000000000800c" as const;
 
-/** Writes EVM-compatible events. */
+/** Writes EVM-compatible events. @deprecated No code at this address on ADI. */
 export const EVENT_WRITER_ADDRESS =
   "0x000000000000000000000000000000000000800d" as const;
 
-/** Compresses pubdata to reduce L1 data costs. */
+/** Compresses pubdata to reduce L1 data costs. @deprecated No code at this address on ADI. */
 export const COMPRESSOR_ADDRESS =
   "0x000000000000000000000000000000000000800e" as const;
 
@@ -74,17 +76,17 @@ export const COMPRESSOR_ADDRESS =
 export const COMPLEX_UPGRADER_ADDRESS =
   "0x000000000000000000000000000000000000800f" as const;
 
-/** Native Keccak256 precompile (hardcoded address). */
+/** Native Keccak256 precompile (hardcoded address). @deprecated No code at this address on ADI. */
 export const KECCAK256_ADDRESS =
   "0x0000000000000000000000000000000000008010" as const;
 
-/** Publishes pubdata chunks to L1. */
+/** Publishes pubdata chunks to L1. @deprecated No code at this address on ADI. */
 export const PUBDATA_CHUNK_PUBLISHER_ADDRESS =
   "0x0000000000000000000000000000000000008011" as const;
 
 // ─── User-space predeploys (0x10000+) ────────────────────────────────────────
 
-/** CREATE2 factory available in user space. */
+/** CREATE2 factory available in user space. @deprecated No code at this address on ADI. */
 export const L2_CREATE2_FACTORY_ADDRESS =
   "0x0000000000000000000000000000000000010000" as const;
 

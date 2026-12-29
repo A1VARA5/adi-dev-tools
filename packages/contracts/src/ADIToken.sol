@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/**
+/*
  * @title ADIToken
  * @notice ERC-20 token template for ADI Chain.
  *         Uses ADI as the gas token (not ETH). Standard ERC-20 works without modification.
