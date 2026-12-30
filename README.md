@@ -494,6 +494,7 @@ In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardh
 npm run deploy                     # Counter.sol
 npm run deploy Voting              # Voting.sol
 npm run deploy:mainnet Voting      # mainnet, costs real ADI
+npm run deploy:mainnet Voting plan # only says what it would do
 ```
 
 The question and the options for Voting are in `DEFAULT_ARGS` in `deploy.mjs`.

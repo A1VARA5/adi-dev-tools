@@ -63,9 +63,9 @@ test("it's in a block but it failed", async () => {
   assert.equal(code, 1);
   assert.match(text, /Nothing got deployed/);
 });
-test("plan never sends anything, also when npm eats the two dashes", async () => {
-  for (const [args, set] of [[["--plan"]], [["Voting", "plan"]], [["Voting"], { npm_config_plan: "true" }]]) {
-    const { code, sent } = await run("ok", args, { set });
+test("plan never sends anything", async () => {
+  for (const args of [["--plan"], ["Voting", "plan"]]) {
+    const { code, sent } = await run("ok", args);
     assert.deepEqual([code, sent.length], [0, 0], args.join(" "));
   }
 });

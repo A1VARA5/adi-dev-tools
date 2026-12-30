@@ -7,7 +7,8 @@
  *   npm run deploy                     # Counter.sol on testnet
  *   npm run deploy Voting              # Voting.sol on testnet
  *   npm run deploy:mainnet Voting      # Voting.sol on mainnet, costs real ADI
- *   npm run deploy Voting plan         # only says what it would do
+ *   npm run deploy Voting plan         # only says what it would do. Write plan, not --plan,
+ *                                      # npm throws --plan away and then it deploys for real
  */
 
 import { readFileSync } from "fs";
@@ -16,8 +17,7 @@ try { process.loadEnvFile(); } catch (e) { if (e.code !== "ENOENT") throw e; }
 
 const WAIT = 120_000; // how long to look for the transaction
 const asked = process.argv.slice(2);
-// npm keeps --plan for itself and only leaves a variable behind.
-const PLAN = asked.includes("plan") || asked.includes("--plan") || Boolean(process.env.npm_config_plan);
+const PLAN = asked.includes("plan") || asked.includes("--plan");
 const words = asked.filter((a) => a !== "plan" && !a.startsWith("--"));
 const NETWORK = words.find((w) => w === "mainnet" || w === "testnet") ?? (process.env.NETWORK || "testnet");
 const CONTRACT_NAME = words.find((w) => w !== "mainnet" && w !== "testnet") ?? (process.env.CONTRACT || "Counter");
