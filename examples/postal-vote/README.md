@@ -2,6 +2,8 @@
 
 A private vote on ADI. You ask something and send everybody their own ballot, as a link or a printed QR code. They need no wallet and no coins, because you already paid the postage, and nobody sees who picked what. That includes you.
 
+[Open it](https://postal-vote.vercel.app), it runs on ADI testnet.
+
 There's no server that holds votes and nobody runs a relayer. It's one contract on top of [Semaphore](https://semaphore.pse.dev) and a page.
 
 ## Try it

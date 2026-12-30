@@ -57,7 +57,7 @@ If this saved you some time, you can send me some ADI for coffee. Send it on ADI
 | Example | Stack | Description |
 |---|---|---|
 | [`examples/pay-without-adi`](examples/pay-without-adi) | Node + HTML | Take a USDC payment from somebody who has no ADI. They sign, you pay the fee |
-| [`examples/postal-vote`](examples/postal-vote) | HTML + JS | A private vote with zero knowledge proofs. Everybody gets a ballot as a link or a QR code, needs no wallet and no ADI, and nobody sees who picked what |
+| [`examples/postal-vote`](examples/postal-vote) | HTML + JS | A private vote with zero knowledge proofs. Everybody gets a ballot as a link or a QR code, needs no wallet and no ADI, and nobody sees who picked what. [Open it](https://postal-vote.vercel.app) |
 | [`examples/ship-when-final`](examples/ship-when-final) | Node | Tells your shop or bot when a payment is final on Ethereum, with signed webhooks. No key needed |
 | [`examples/first-agent`](examples/first-agent) | Node | Check your AI agent's file and register it on ERC-8004. Try it for free before you send |
 | [`examples/counter-dapp`](examples/counter-dapp) | Hardhat + HTML | Simple on-chain counter - increment, set value, read state |
