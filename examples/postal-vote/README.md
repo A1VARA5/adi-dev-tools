@@ -65,10 +65,10 @@ Everything that talks to the chain is in [`public/vote.js`](public/vote.js).
 ## Put it online
 
 ```bash
-npm start        # then open http://localhost:4880/deploy.html
+npm start        # http://localhost:4880, and /deploy.html for a contract of your own
 ```
 
-Your wallet asks four times and it costs about 1.6 [testnet ADI](https://faucet.ab.testnet.adifoundation.ai). Write the last address into [`public/config.js`](public/config.js) and put the `public` folder on any static host. If you change a contract, run `npm run build` first.
+My contract is at `0x27077C7b2Ba0Cf042DF8bd9d9e33682144606e98` on ADI testnet, and you can use that one. If you want your own, your wallet asks four times and it costs about 1.6 [testnet ADI](https://faucet.ab.testnet.adifoundation.ai). Write the last address into [`public/config.js`](public/config.js) and put the `public` folder on any static host. If you change a contract, run `npm run build` first.
 
 ## Tests
 

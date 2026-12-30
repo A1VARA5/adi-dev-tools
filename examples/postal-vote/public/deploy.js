@@ -27,6 +27,7 @@ go.onclick = async () => {
   try {
     const w = window.ethereum;
     if (!w) throw new Error("You need a wallet like MetaMask for this.");
+    out.textContent = "Waiting for your wallet. If no window opens, click the wallet's icon in your browser and unlock it.";
     const [from] = await w.request({ method: "eth_requestAccounts" });
     if (Number(await w.request({ method: "eth_chainId" })) !== config.chainId) {
       await w.request({ method: "wallet_addEthereumChain", params: [{ chainId, chainName: config.name, rpcUrls: [config.rpc], nativeCurrency: { name: "ADI", symbol: "ADI", decimals: 18 }, blockExplorerUrls: [config.explorer] }] });
@@ -43,18 +44,22 @@ go.onclick = async () => {
         const address = await arrived(me.tries); save(all);
         if (address) { me.address = at[name] = address; me.tries = []; save(all); continue; }
         if (me.tries.length && sure !== name) {
-          sure = name;
-          const waiting = (await nonce(from, "pending")) > (await nonce(from, "latest"));
-          throw new Error(`I can't find ${name}${waiting ? ", and your wallet still has something on its way" : ""}. Look at the activity in your wallet first. If it's only slow, sending it again makes you pay a second time. Press the button once more if you want that.`);
+          sure = name; go.textContent = "Yes, send it again";
+          const [seen, done] = [await nonce(from, "pending"), await nonce(from, "latest")];
+          const what = seen > done ? "your wallet still has something on its way" : "ADI knows of nothing that's waiting from this wallet";
+          throw new Error(`I can't find ${name}, and ${what}. If your wallet's activity shows nothing either, it was never sent, so press "Yes, send it again". If it does show it, wait, or you pay a second time.`);
         }
       }
-      sure = "";
+      sure = ""; go.textContent = "Deploy with my wallet";
       const gas = `0x${((BigInt(await ask("eth_estimateGas", [{ from, data }, "pending"])) * 12n) / 10n).toString(16)}`;
       const next = { address: getCreateAddress({ from, nonce: await nonce(from, "pending") }) };
       me.tries.push(next); save(all);
       out.textContent = `${step} Say yes in your wallet...`;
       try { next.hash = await w.request({ method: "eth_sendTransaction", params: [{ from, data, gas, chainId }] }); save(all); } catch (e) {
-        if (e.code !== 4001) throw new Error(`Your wallet didn't answer, so I don't know if ${name} was sent. Press the button and I'll look.`);
+        if (e.code !== 4001) {
+          console.error(e);
+          throw new Error(`I don't know if ${name} was sent. Your wallet said: "${e.message ?? e}"${e.code ? ` (${e.code})` : ""}. Press the button and I'll look.`);
+        }
         me.tries.pop(); save(all);
         throw new Error("You said no in your wallet. Press the button to go on.");
       }
