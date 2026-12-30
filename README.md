@@ -9,6 +9,9 @@
 [![npm](https://img.shields.io/npm/v/adi-doctor?label=adi-doctor)](https://npmjs.com/package/adi-doctor)
 [![npm downloads](https://img.shields.io/npm/dw/@adi-devtools/sdk?label=sdk%20downloads)](https://npmjs.com/package/@adi-devtools/sdk)
 
+[![@MAN1FE5TA on X](https://img.shields.io/badge/X-%40MAN1FE5TA-000000?logo=x&logoColor=white)](https://x.com/MAN1FE5TA)
+[![@sh1nz0u on Telegram](https://img.shields.io/badge/Telegram-%40sh1nz0u-26A5E4?logo=telegram&logoColor=white)](https://t.me/sh1nz0u)
+
 Tools for building on [ADI Chain](https://docs.adi.foundation), and for finding out what really happened to your money on it.
 
 SDK, Hardhat plugin, starter app, a project checker, contract templates and nine examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
