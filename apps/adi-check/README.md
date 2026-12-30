@@ -18,4 +18,4 @@ Serve this folder with anything, for example `npx serve apps/adi-check`. Changed
 
 If a contract is safe. If a wallet was delegated in the past and cleared since. And when two transactions change the same wallet in one block, it only sees how the block ended.
 
-Made by MANIFESTA: [X](https://x.com/MAN1FE5TA), [Telegram](https://t.me/a1vara5). Not made by the ADI Foundation.
+Made by MANIFESTA: [X](https://x.com/MAN1FE5TA), [Telegram](https://t.me/sh1nz0u). Not made by the ADI Foundation.

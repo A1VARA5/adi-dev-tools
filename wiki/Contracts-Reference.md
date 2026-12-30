@@ -18,7 +18,7 @@ These are Solidity contracts for the most common ADI Chain use cases. They use s
 | `ADIToken.sol` | `src/ADIToken.sol` | ERC-20 with mint/burn, compatible with ADI's custom gas token model |
 | `ADINFT.sol` | `src/ADINFT.sol` | ERC-721 with URI storage, optimised for ADI's low fees |
 | `ADIFaucet.sol` | `src/ADIFaucet.sol` | Testnet token faucet - rate-limited per wallet |
-| `ADIPaymaster.sol` | `src/ADIPaymaster.sol` | ZKSync-style paymaster skeleton - for when `AA_ENABLED=true` lands |
+| `ADIPaymaster.sol` | `src/ADIPaymaster.sol` | ERC-4337 paymaster, pays only for smart accounts you allow |
 
 ### Import in Solidity
 
@@ -80,9 +80,9 @@ function deposit() external payable
 function setClaimAmount(uint256 _amount) external onlyOwner
 ```
 
-### ADIPaymaster.sol (future)
+### ADIPaymaster.sol
 
-IPaymaster skeleton that will be invokable when `AA_ENABLED=true` is enabled on ADI Chain OS. Currently deployed but never invoked. See [[ADI Chain Internals]].
+An ERC-4337 paymaster. It pays for nobody until you call `allowSender(smartAccount, true)`. ADI runs no bundler, so you have to bring one. See [[ADI Chain Internals]].
 
 ---
 

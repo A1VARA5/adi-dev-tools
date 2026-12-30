@@ -127,9 +127,8 @@ python -m http.server 8080
 
 ```bash
 npm run deploy                                               # Counter.sol on testnet
-CONTRACT=Voting npm run deploy                               # Voting.sol on testnet
-NETWORK=mainnet npm run deploy                               # Counter.sol on mainnet
-DEPLOY_ARGS='["My Poll",["Yes","No"]]' CONTRACT=Voting npm run deploy  # with constructor args
+npm run deploy Voting                                        # Voting.sol on testnet
+npm run deploy:mainnet                                       # Counter.sol on mainnet
 ```
 
 > Always use `npm run deploy` instead of `hardhat ignition deploy`. In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardhat Ignition needs. It does now, but I haven't retried a full Ignition deploy, so `deploy.mjs` is the safe way. The `deploy.mjs` script uses `ethers.js` directly and avoids this issue entirely.

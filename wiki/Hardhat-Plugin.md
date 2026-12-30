@@ -93,8 +93,8 @@ If it gives you trouble, use the `deploy.mjs` that comes with the `create-adi-ap
 
 ```bash
 npm run deploy                     # deploys Counter.sol
-CONTRACT=Voting npm run deploy      # deploys Voting.sol
-NETWORK=mainnet npm run deploy      # deploys to mainnet
+npm run deploy Voting               # deploys Voting.sol
+npm run deploy:mainnet              # deploys to mainnet
 ```
 
 The script uses `ethers.js` directly and has no `pending` block tag dependency.

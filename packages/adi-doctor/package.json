@@ -1,6 +1,6 @@
 {
   "name": "adi-doctor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Checks your project for the mistakes that hurt on ADI Chain: leaking keys, addresses ADI has replaced, wrong chain IDs, shipping before it's final",
   "type": "module",
   "main": "index.mjs",

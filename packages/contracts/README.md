@@ -20,10 +20,10 @@ import { L1_MESSENGER_ADDRESS, L1_MESSENGER_ABI } from "@adi-devtools/contracts/
 
 Some system contracts from ZKsync Era don't exist on ADI. Those are marked deprecated, so your editor warns you.
 
-Versions before 0.1.4 had four templates that didn't compile. Update.
+Update if you have 0.1.5 or older. The import above didn't work with Hardhat 3, in `ADINFT` you could move an NFT "from" somebody who didn't own it, and `ADIPaymaster` paid for everybody until you switched its list on. Now it pays for nobody until you call `allowSender`. Before 0.1.4 four templates didn't even compile.
 
 ## Who made this
 
-MANIFESTA. Building on ADI, or from ADI, and want to talk? [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).
+MANIFESTA. Building on ADI, or from ADI, and want to talk? [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@sh1nz0u on Telegram](https://t.me/sh1nz0u).
 
 Not made by the ADI Foundation. Code, examples and issues are [on GitHub](https://github.com/A1VARA5/adi-dev-tools). MIT licence.

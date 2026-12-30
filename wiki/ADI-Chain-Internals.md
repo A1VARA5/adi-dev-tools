@@ -44,12 +44,12 @@ ADI Chain OS (Airbender) has an `AA_ENABLED` bootloader flag for native account 
 
 What this means:
 
-- Paymaster contracts (`ADIPaymaster.sol`) **can be deployed and funded** on ADI Chain
+- zkSync paymaster contracts (`GaslessPaymaster.sol`) **can be deployed and funded** on ADI Chain
 - The bootloader **does not invoke them** - transactions proceed as plain EIP-1559
 - ERC-4337 EntryPoint contracts are deployed at the standard addresses but are not enforced by the chain
 - There is no native paymaster flow today
 
-When `AA_ENABLED=true` ships from ADI Foundation, the `GaslessPaymaster.sol` reference in `examples/gasless-voting-dapp` and the `ADIPaymaster.sol` template in `@adi-devtools/contracts` will work as intended.
+`ADIPaymaster.sol` in `@adi-devtools/contracts` is something else, it's for ERC-4337 and needs a bundler that you bring yourself. For users without ADI, `examples/pay-without-adi` works today.
 
 ### ERC-4337 entry point addresses
 

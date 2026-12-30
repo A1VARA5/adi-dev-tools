@@ -9,7 +9,7 @@
 [![npm](https://img.shields.io/npm/v/adi-doctor?label=adi-doctor)](https://npmjs.com/package/adi-doctor)
 [![npm downloads](https://img.shields.io/npm/dw/@adi-devtools/sdk?label=sdk%20downloads)](https://npmjs.com/package/@adi-devtools/sdk)
 
-The missing developer ecosystem for [ADI Chain](https://docs.adi.foundation) - a ZK rollup L2 secured by Ethereum.
+Tools for building on [ADI Chain](https://docs.adi.foundation), and for finding out what really happened to your money on it.
 
 SDK, Hardhat plugin, starter app, a project checker, contract templates and nine examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
 
@@ -19,11 +19,13 @@ SDK, Hardhat plugin, starter app, a project checker, contract templates and nine
 
 **New: [Bridge Watch](https://adi-bridge-watch.vercel.app)** Tells you if ADI's bridge is working right now, before you send money over it. It also finds ADI people forgot to claim, and anybody can send it to them.
 
+**New: [what's different on ADI](packages/create-adi-app/templates/ADI-NOTES.md)**, one page to read before you build. ADI runs normal Solidity, but a few things bite, and none of them show up on a local test chain.
+
 **New: `npx adi-doctor`** reads your project and finds the mistakes that hurt on ADI, like a key that's about to land in git, or an address ADI replaced months ago. [What it looks for](packages/adi-doctor).
 
 **[ADI Check](https://a1vara5.github.io/adi-dev-tools/)**, paste a transaction or a wallet and see if it's really final, and whose code runs in it.
 
-Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, message me: [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).
+Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, message me: [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@sh1nz0u on Telegram](https://t.me/sh1nz0u).
 
 > **Made an app with `create-adi-app` 0.1.17 or older?** It came without a `.gitignore`, so your `.env` with your private key can end up in git. Check with `git ls-files .env`. If it prints anything, run `git rm --cached .env` and add `.env` to a `.gitignore`. If you ever pushed it, that key is burned, so move the money to a new wallet.
 
@@ -35,9 +37,9 @@ Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, mess
 |---|---|---|
 | [`packages/sdk`](packages/sdk) | `npm i @adi-devtools/sdk` | Network constants, ethers.js/viem providers, MetaMask helpers |
 | [`packages/hardhat-plugin`](packages/hardhat-plugin) | `npm i hardhat-adi-network` | Auto-injects ADI testnet + mainnet into Hardhat configs |
-| [`packages/contracts`](packages/contracts) | `npm i @adi-devtools/contracts` | Solidity templates (Voting, ERC-20, ERC-721, Faucet, Paymaster) + typed ABIs and addresses for all ADI system contracts |
-| [`packages/create-adi-app`](packages/create-adi-app) | `npx create-adi-app my-dapp` | One-command project scaffold (Hardhat or Foundry) |
-| [`packages/adi-doctor`](packages/adi-doctor) | `npx adi-doctor` | Finds leaking keys, addresses ADI has replaced, wrong chain IDs and other things that hurt on ADI |
+| [`packages/contracts`](packages/contracts) | `npm i @adi-devtools/contracts` | Solidity templates (Voting, ERC-20, ERC-721, Faucet, Paymaster) + typed ABIs and addresses for ADI's system contracts |
+| [`packages/create-adi-app`](packages/create-adi-app) | `npx create-adi-app my-dapp` | One-command project scaffold (Hardhat or Foundry). The Hardhat one comes with tests |
+| [`packages/adi-doctor`](packages/adi-doctor) | `npx adi-doctor` | Finds leaking keys, addresses ADI has replaced, wrong chain IDs, raffles that aren't random and other things that hurt on ADI |
 
 ---
 
@@ -50,26 +52,28 @@ Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, mess
 | [`examples/first-agent`](examples/first-agent) | Node | Check your AI agent's file and register it on ERC-8004. Try it for free before you send |
 | [`examples/counter-dapp`](examples/counter-dapp) | Hardhat + HTML | Simple on-chain counter - increment, set value, read state |
 | [`examples/voting-dapp`](examples/voting-dapp) | Foundry + HTML | Voting dApp - proposals, vote counts, progress bars, single vote per wallet |
-| [`examples/gasless-voting-dapp`](examples/gasless-voting-dapp) | Foundry + HTML | Voting dApp + `GaslessPaymaster.sol` reference contract - **paymaster is not active on current ADI Chain OS**, included for future protocol support |
+| [`examples/gasless-voting-dapp`](examples/gasless-voting-dapp) | Foundry + HTML | Voting dApp + `GaslessPaymaster.sol`, only to look at. **ADI doesn't run paymasters**, so for voters without ADI take the way in `pay-without-adi` |
 | [`examples/nft-mint`](examples/nft-mint) | Foundry + HTML | ERC-721 collection - mint tokens, browse the gallery, owner controls for price and supply |
-| [`examples/simple-dao`](examples/simple-dao) | Foundry + HTML | On-chain DAO - join, create proposals, vote FOR/AGAINST, finalize results, execute treasury releases |
+| [`examples/simple-dao`](examples/simple-dao) | Foundry + HTML | On-chain DAO - the owner adds members, they create proposals, vote FOR/AGAINST, finalize results, execute treasury releases |
 | [`examples/token-faucet`](examples/token-faucet) | Foundry + HTML | Testnet ADI faucet - claim tokens with a cooldown timer, live claims history, owner panel |
 
-The first three have tests you can run with `npm test`. The other six come with a single-file HTML frontend (ethers.js from CDN) that connects to MetaMask - no build step, no bundler.
+The first three have tests you can run with `npm test`, and the DAO and the NFT get attacked in [`tests/contracts`](tests/contracts). The other six come with a single-file HTML frontend (ethers.js from CDN) that connects to MetaMask - no build step, no bundler.
 
 ---
 
 ## Contract templates
 
-`@adi-devtools/contracts` ships Solidity templates for the most common ADI Chain use cases. These work today - standard EVM, no chain-specific quirks. Nobody has audited them, so get that done before real money goes in.
+`@adi-devtools/contracts` ships Solidity templates for the most common ADI Chain use cases. They're normal Solidity, so they run on ADI like anywhere else. I attack them in [`tests/contracts`](tests/contracts) on every push, but that's me and not an auditor, so get a real audit before real money goes in.
+
+If you used 0.1.5 or older, update. In the NFT one you could move an NFT "from" somebody who didn't own it, which broke the balances, and the paymaster paid for everybody until you switched its list on.
 
 | Contract | File | What it does |
 |---|---|---|
 | `ADIVoting.sol` | `src/ADIVoting.sol` | On-chain poll - one wallet = one vote, proposals array, `closeVoting()`, `winningProposal()` |
-| `ADIToken.sol` | `src/ADIToken.sol` | ERC-20 with mint/burn, compatible with ADI's custom gas token model |
-| `ADINFT.sol` | `src/ADINFT.sol` | ERC-721 with URI storage, optimised for ADI's low fees |
+| `ADIToken.sol` | `src/ADIToken.sol` | ERC-20 with mint and burn |
+| `ADINFT.sol` | `src/ADINFT.sol` | ERC-721 with a base URI, a price and a max supply |
 | `ADIFaucet.sol` | `src/ADIFaucet.sol` | Testnet token faucet - rate-limited per wallet |
-| `ADIPaymaster.sol` | `src/ADIPaymaster.sol` | ZKsync-style paymaster skeleton - for when bootloader paymaster support lands |
+| `ADIPaymaster.sol` | `src/ADIPaymaster.sol` | ERC-4337 paymaster, pays only for smart accounts you allow. ADI runs no bundler, so you have to bring one |
 
 ```bash
 npm i @adi-devtools/contracts
@@ -80,8 +84,6 @@ npm i @adi-devtools/contracts
 import "@adi-devtools/contracts/src/ADIVoting.sol";
 import "@adi-devtools/contracts/src/ADIToken.sol";
 ```
-
-These are the most immediately useful part of this package - the system contract ABIs have important caveats (see below).
 
 ---
 
@@ -143,9 +145,9 @@ http://faucet.ab.testnet.adifoundation.ai
 
 **Hardhat:**
 ```bash
-npm run compile
-npm run deploy                    # deploys Counter.sol
-CONTRACT=Voting npm run deploy    # deploys Voting.sol (if included)
+npm test                          # compiles and tries it on your own computer
+npm run deploy                    # deploys Counter.sol to testnet
+npm run deploy Voting             # deploys Voting.sol (if included)
 ```
 
 **Foundry:**
@@ -206,7 +208,7 @@ Both files use ethers.js from CDN. No build step, no bundler, no framework.
 
 > **Warning:** **Before using these ABIs, read this:** Most system contracts are bootloader-internal and cannot be called via `eth_call` from outside the chain. Calling them returns `0x` or reverts silently. The table below marks each one clearly. For the majority of dApp use cases (reading balances, block numbers, gas prices) you do **not** need these - use `provider.getBalance()`, `provider.getBlockNumber()`, and `provider.getFeeData()` instead.
 >
-> Additionally, **paymaster support (`PAYMASTER_ABI`, `PAYMASTER_FLOW_ABI`) is not active on ADI Chain OS (Airbender).** The bootloader has an `AA_ENABLED` configuration flag for native account abstraction - it is currently disabled on the live deployment. These ABIs are included for when `AA_ENABLED=true` is shipped.
+> `PAYMASTER_ABI` and `PAYMASTER_FLOW_ABI` are in there too, but ADI doesn't run paymasters, so nothing calls them.
 
 ```typescript
 import {
@@ -241,29 +243,11 @@ const provider = new ethers.JsonRpcProvider("https://rpc.ab.testnet.adifoundatio
 | `SYSTEM_CONTEXT_ADDRESS` / `SYSTEM_CONTEXT_ABI` | No (bootloader-internal) | Use in Solidity contracts only. Off-chain: use `provider.getNetwork()`, `provider.getFeeData()`, `provider.getBlockNumber()` |
 | `L1_MESSENGER_ADDRESS` / `L1_MESSENGER_ABI` | Yes - `sendToL1` | Send L2-to-L1 messages - ZK-proved in the batch |
 | `CONTRACT_DEPLOYER_ADDRESS` / `CONTRACT_DEPLOYER_ABI` | No. There is no code at that address on ADI | For CREATE2 use `ethers.getCreate2Address()` |
-| `PAYMASTER_ABI` | (future) | Interface for paymaster contracts - **bootloader does not invoke paymasters on current ADI Chain OS** |
-| `PAYMASTER_FLOW_ABI` | (future) | Encodes paymaster input selector - only relevant when paymaster support is active |
+| `PAYMASTER_ABI` / `PAYMASTER_FLOW_ABI` | No. ADI doesn't run paymasters | Nothing right now |
 
-### Gasless transactions (future - not active on current ADI Chain OS)
+### Gasless transactions
 
-> **Note:** ADI Chain OS (Airbender) does not currently invoke paymaster contracts. The bootloader calls paymasters on ZKSync Era but not on this stack. The encoding below is correct and will work when paymaster support is added.
-
-```typescript
-import { PAYMASTER_FLOW_ABI } from "@adi-devtools/contracts/system";
-import { ethers } from "ethers";
-
-const iface = new ethers.Interface(PAYMASTER_FLOW_ABI);
-
-// General paymaster - paymaster pays gas, no token approval needed
-const paymasterInput = iface.encodeFunctionData("general", ["0x"]);
-
-// Approval-based - user pays gas in an ERC-20 token
-const paymasterInput = iface.encodeFunctionData("approvalBased", [
-  tokenAddress,  // ERC-20 token address
-  minAllowance,  // BigInt - minimum token amount to approve
-  "0x",          // additional data
-]);
-```
+There's no paymaster on ADI, and the zkSync transaction with the paymaster field gets refused. What works today is that your user signs a message and your server sends the transaction and pays. [`examples/pay-without-adi`](examples/pay-without-adi) does that with USDC.
 
 ### L2 to L1 messaging
 
@@ -291,15 +275,17 @@ const address = ethers.getCreate2Address(factory, salt, ethers.keccak256(initCod
 ## SDK usage
 
 ```typescript
-import { ADI_TESTNET, getADIProvider, switchToADITestnet } from "@adi-devtools/sdk";
+import { ADI_TESTNET, getADIProvider, getADISigner, switchToADITestnet } from "@adi-devtools/sdk";
 
 // Read-only (works in Node or browser)
 const provider = getADIProvider("testnet");
 const block = await provider.getBlockNumber();
 console.log("Chain ID:", ADI_TESTNET.chainId); // 99999
 
-// In browser - add ADI Testnet to MetaMask in one call
+// In the browser: switch the wallet, then get a signer. It throws when the wallet is still
+// on another chain, because there your transaction would cost real ETH.
 await switchToADITestnet();
+const signer = await getADISigner("testnet"); // the check is new in 0.3.0
 ```
 
 ### Is it really final?
@@ -365,7 +351,7 @@ ADI Chain mainnet launched March 2026. Both networks are live.
 | Faucet | `http://faucet.ab.testnet.adifoundation.ai` | - |
 | Bridge | `https://bridge.ab.testnet.adifoundation.ai` | `https://bridge.adifoundation.ai` |
 
-> **Windows developers**: The public RPC endpoints above are all you need. The local ADI node (`docker/`) is Linux-only. You can [run your own external node](https://docs.adi.foundation/how-to-start/run-your-own-node), and Alchemy and NowNodes have endpoints too.
+> **Windows developers**: The public RPC endpoints above are all you need. ADI's own node only runs on Linux. If you want that, you can [run your own external node](https://docs.adi.foundation/how-to-start/run-your-own-node), and Alchemy and NowNodes have endpoints too.
 
 ---
 
@@ -433,6 +419,8 @@ adi-dev-tools/
 |   +-- nft-mint/              (Foundry + ERC-721 + HTML frontend)
 |   +-- simple-dao/            (Foundry + DAO + HTML frontend)
 |   +-- token-faucet/          (Foundry + Faucet + HTML frontend)
++-- tests/
+|   +-- contracts/             (attacks on our own contracts, on a local chain)
 +-- pnpm-workspace.yaml
 +-- package.json
 ```
@@ -503,11 +491,12 @@ const CONTRACT_ADDRESS = "0xYourVotingAddressHere";
 In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardhat Ignition needs. It does now, but I haven't retried a full Ignition deploy, so `deploy.mjs` is the safe way. Use the included `deploy.mjs` script instead:
 
 ```bash
-npm run deploy                                              # Counter.sol
-CONTRACT=Voting npm run deploy                              # Voting.sol
-NETWORK=mainnet npm run deploy                              # mainnet
-DEPLOY_ARGS='["My Poll",["Yes","No"]]' CONTRACT=Voting npm run deploy   # custom args
+npm run deploy                     # Counter.sol
+npm run deploy Voting              # Voting.sol
+npm run deploy:mainnet Voting      # mainnet, costs real ADI
 ```
+
+The question and the options for Voting are in `DEFAULT_ARGS` in `deploy.mjs`.
 
 ---
 
@@ -615,9 +604,9 @@ pnpm --filter create-adi-app build
 
 ## About ADI Chain ZK proofs
 
-Every dApp on ADI Chain is automatically a ZK dApp. You write standard Solidity - no ZK circuits, no proof SDK, no extra configuration. The Airbender prover collects transaction batches, generates a STARK proof of the state transition, wraps it into a FFLONK proof, and posts it to Ethereum L1 for verification. Only valid batches are finalised. Developers get cryptographic security for free just by deploying on ADI.
+Every dApp on ADI Chain is automatically a ZK dApp. You write standard Solidity - no ZK circuits, no proof SDK, no extra configuration. The Airbender prover collects transaction batches, generates a STARK proof of the state transition, wraps it into a FFLONK proof, and posts it to Ethereum L1 for verification. Only valid batches are finalised. That proves the transactions were computed right. It doesn't prove your contract is safe.
 
-ADI Foundation operates its own prover and sequencer infrastructure. There is no external prover program and none is planned. As a dApp developer you do not need to run any node - just deploy your contracts to the RPC endpoints above.
+ADI runs the sequencer and the prover itself. As a dApp developer you do not need to run any node - just deploy your contracts to the RPC endpoints above.
 
 ---
 

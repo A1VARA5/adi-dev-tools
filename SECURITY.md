@@ -15,7 +15,7 @@
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-To report a security vulnerability, open a [GitHub Security Advisory](https://github.com/A1VARA5/adi-dev-tools/security/advisories/new) on this repository. This keeps the disclosure private until a fix is released. Can't use that? Message [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).
+To report a security vulnerability, open a [GitHub Security Advisory](https://github.com/A1VARA5/adi-dev-tools/security/advisories/new) on this repository. This keeps the disclosure private until a fix is released. Can't use that? Message [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@sh1nz0u on Telegram](https://t.me/sh1nz0u).
 
 Include as much of the following as possible:
 

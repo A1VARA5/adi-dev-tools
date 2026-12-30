@@ -23,6 +23,8 @@ await getDelegate(provider, wallet);
 
 In the browser, `switchToADITestnet()` and `switchToADIMainnet()` switch the wallet, and add the network first if it's missing.
 
+Then `getADISigner("testnet")` gives you the signer. Since 0.3.0 it throws when the wallet is on another chain, because a wallet that stayed on Ethereum would pay with real ETH. Without a name it takes both ADI networks and nothing else.
+
 ## AI agents (ERC-8004)
 
 ```typescript
@@ -45,6 +47,6 @@ No code? Paste a transaction or a wallet into [ADI Check](https://a1vara5.github
 
 ## Who made this
 
-MANIFESTA. Building on ADI, or from ADI, and want to talk? [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@a1vara5 on Telegram](https://t.me/a1vara5).
+MANIFESTA. Building on ADI, or from ADI, and want to talk? [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@sh1nz0u on Telegram](https://t.me/sh1nz0u).
 
 Not made by the ADI Foundation. Code, examples and issues are [on GitHub](https://github.com/A1VARA5/adi-dev-tools). MIT licence.

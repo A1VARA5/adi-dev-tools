@@ -12,11 +12,13 @@ Run it in your project folder. It only reads, it sends nothing anywhere, and if 
 
 Fix these:
 
-- a private key in your code
+- a private key or a seed phrase in your code, also in a README. The keys everybody gets from Hardhat and Anvil are fine, those are public
 - a `.env` with a secret in it that git already tracks, or doesn't ignore
 - addresses and links ADI has replaced. It tells you the new one, and links the change in ADI's docs when there is one
 - a chain ID that doesn't belong to the RPC next to it
 - zkSync paymaster code, ADI doesn't run paymasters
+- `block.prevrandao` in a contract. It's always 1 on ADI, so a raffle that uses it always has the same winner
+- a bridge deposit with too little gas. Since 3 December 2026 the old 300,000 fails
 
 Have a look at these, they can be fine:
 
@@ -26,7 +28,9 @@ Have a look at these, they can be fine:
 
 ## Where the old addresses come from
 
-ADI's docs change without telling you what changed. So I went through every public version of them, looked at each address that disappeared and checked it on the live network. [20 of them](retired.json) are really out of use, like the first testnet RPC, and one address that used to be listed as the bridge but is only the code behind it.
+ADI's docs change without telling you what changed. So I went through every public version of them, looked at each address that disappeared and checked it on the live network. [19 of them](retired.json) are really out of use, like the first testnet RPC, and one address that used to be listed as the bridge but is only the code behind it.
+
+The first version also warned about one address that ADI's main node still uses. That was my mistake, so update if you have 0.1.0.
 
 The ones I couldn't prove are in the same file under `leftAlone`, and the doctor doesn't warn about those. `pnpm retired` in this repo proves the whole list again and shows what's new.
 
@@ -44,4 +48,4 @@ It exits with 1 when there's something to fix, 0 when there isn't, and 2 when it
 
 It reads text, it doesn't understand your code. It doesn't look at Solidity bugs, it doesn't look at old commits, and "nothing found" isn't an audit.
 
-MIT. Made by MANIFESTA, [@MAN1FE5TA](https://x.com/MAN1FE5TA) on X and [@a1vara5](https://t.me/a1vara5) on Telegram. Not made by the ADI Foundation.
+MIT. Made by MANIFESTA, [@MAN1FE5TA](https://x.com/MAN1FE5TA) on X and [@sh1nz0u](https://t.me/sh1nz0u) on Telegram. Not made by the ADI Foundation.

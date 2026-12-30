@@ -98,7 +98,7 @@ In March 2026 the ADI testnet RPC didn't know the `pending` block tag that Hardh
 
 ```bash
 npm run deploy
-CONTRACT=Voting npm run deploy
+npm run deploy Voting
 ```
 
 </details>
