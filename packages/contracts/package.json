@@ -17,7 +17,7 @@
   "scripts": {
     "build": "tsc",
     "build:solidity": "forge build",
-    "test": "forge test",
+    "test": "npm --prefix ../../tests/contracts install --no-audit --no-fund && npm --prefix ../../tests/contracts test",
     "clean": "forge clean && rimraf dist"
   },
   "keywords": [
