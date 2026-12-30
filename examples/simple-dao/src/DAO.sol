@@ -5,15 +5,17 @@ pragma solidity ^0.8.24;
  * @title DAO
  * @notice Simple on-chain DAO with proposals, voting, and a treasury.
  *
- * Any address can submit a proposal (a description + an optional ETH spend request).
- * Token holders vote FOR or AGAINST. Once the voting window closes, anyone can
+ * Members submit proposals (a description + an optional ADI spend request) and
+ * vote FOR or AGAINST. Once the voting window closes, anyone can
  * execute a passing proposal — which releases funds from the treasury to the
  * specified recipient.
  *
  * Rules:
  *  - 1 address = 1 vote per proposal
- *  - Proposals pass if FOR > AGAINST at the end of the voting window
- *  - A minimum quorum (% of total voters) must be reached for execution
+ *  - Only the owner adds members. If anybody could join, one person could bring
+ *    100 wallets, win every vote and take the treasury
+ *  - A proposal passes if FOR > AGAINST and enough of ALL members said FOR.
+ *    People who stay silent count as not convinced, and a vote AGAINST never helps
  *  - Only passed proposals with value > 0 trigger a treasury transfer
  *
  * @dev Designed for the simple-dao example. No token-weighted voting —
@@ -49,7 +51,7 @@ contract DAO {
     address public immutable owner;
 
     uint256 public votingDuration;  // seconds
-    uint256 public quorumPercent;   // 1–100, % of total registered members needed
+    uint256 public quorumPercent;   // 1-100, % of all members that have to vote FOR
 
     uint256 private _proposalCounter;
     uint256 public memberCount;
@@ -79,7 +81,7 @@ contract DAO {
     error ProposalAlreadyExecuted();
     error VotingStillOpen();
     error InsufficientTreasury();
-    error QuorumNotReached();
+    error BadPercent();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert Unauthorized();
@@ -96,9 +98,11 @@ contract DAO {
     /**
      * @param _name            DAO name shown in the frontend
      * @param _votingDuration  How long each proposal is open for votes (seconds)
-     * @param _quorumPercent   Minimum % of members that must vote for a result to count
+     * @param _quorumPercent   % of all members that have to vote FOR, 1 to 100. With 50 or less,
+     *                         a few people can spend everybody's money while the rest is away
      */
     constructor(string memory _name, uint256 _votingDuration, uint256 _quorumPercent) {
+        if (_quorumPercent == 0 || _quorumPercent > 100) revert BadPercent();
         name             = _name;
         votingDuration   = _votingDuration;
         quorumPercent    = _quorumPercent;
@@ -124,14 +128,6 @@ contract DAO {
         members[addr] = true;
         memberCount++;
         emit MemberAdded(addr);
-    }
-
-    /// @notice Anyone can join as a member (open DAO model). Remove for invite-only.
-    function join() external {
-        if (members[msg.sender]) revert AlreadyMember();
-        members[msg.sender] = true;
-        memberCount++;
-        emit MemberAdded(msg.sender);
     }
 
     // ─── Proposals ────────────────────────────────────────────────────────────
@@ -194,20 +190,9 @@ contract DAO {
         if (p.state != ProposalState.Active) revert ProposalAlreadyExecuted();
         if (block.timestamp < p.deadline) revert VotingStillOpen();
 
-        uint256 totalVotes = p.votesFor + p.votesAgainst;
-        uint256 quorumNeeded = (memberCount * quorumPercent) / 100;
-
-        if (totalVotes < quorumNeeded) {
-            p.state = ProposalState.Rejected;
-            emit ProposalFinalized(proposalId, ProposalState.Rejected);
-            return;
-        }
-
-        if (p.votesFor > p.votesAgainst) {
-            p.state = ProposalState.Passed;
-        } else {
-            p.state = ProposalState.Rejected;
-        }
+        // No division, because that rounds down and 30% of 4 people would be 1.
+        bool enough = p.votesFor * 100 >= memberCount * quorumPercent;
+        p.state = enough && p.votesFor > p.votesAgainst ? ProposalState.Passed : ProposalState.Rejected;
 
         emit ProposalFinalized(proposalId, p.state);
     }

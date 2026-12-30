@@ -4,11 +4,10 @@ pragma solidity ^0.8.24;
 /*
  * @title ADIFaucet
  * @notice Testnet token faucet for ADI Chain.
- *         Drips a fixed amount of ADI (or any ERC-20 token) to callers on a cooldown.
+ *         Drips a fixed amount of ADI to callers on a cooldown.
  *
- * @dev There are two modes:
- *      1. Native ADI drip — fund the contract with ADI, call drip() to receive native tokens.
- *      2. ERC-20 drip    — set token address, fund with ERC-20, call dripToken() to receive tokens.
+ * @dev The cooldown is per wallet, and a wallet is free. Somebody with 100 wallets gets
+ *      100 drips, so only put in what you can lose and never real ADI from mainnet.
  *
  * @example
  *   // Deploy with 0.1 ADI drip per claim, 24h cooldown

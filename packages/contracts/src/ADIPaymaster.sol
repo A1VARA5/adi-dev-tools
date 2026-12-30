@@ -4,7 +4,8 @@ pragma solidity ^0.8.24;
 /**
  * @title ADIPaymaster
  * @notice ERC-4337 Paymaster template for ADI Chain.
- *         Sponsors gas fees for users — they transact without holding ADI.
+ *         Pays the gas for smart accounts you picked. Nobody else, or a stranger
+ *         would empty your deposit in an afternoon.
  *
  * @dev Important ADI-specific notes:
  *      - ADI uses ADI token as the native gas token, NOT ETH.
@@ -17,8 +18,8 @@ pragma solidity ^0.8.24;
  *        v0.8 — 0x4337084d9e255ff0702461cf8895ce9e3b5ff108
  *
  *      This is a minimal sponsoring paymaster. For production use, extend with:
- *        - Allowlist/denylist of sponsorable contracts
- *        - Per-user gas limits
+ *        - A look at which contract the account wants to call
+ *        - Per-user gas limits, an allowed account can still use up the deposit
  *        - ERC-20 token payment (user pays in ERC-20, paymaster covers ADI gas)
  *
  * @example
@@ -28,6 +29,7 @@ pragma solidity ^0.8.24;
  *   );
  *   // Fund via depositToEntryPoint()
  *   // Stake via addStake() before going live
+ *   // Then allowSender(smartAccount, true) for everybody you want to pay for
  */
 
 /// @dev Minimal IEntryPoint interface — only what the paymaster needs.
@@ -60,16 +62,14 @@ contract ADIPaymaster {
     IEntryPoint public immutable entryPoint;
 
     event Deposited(address indexed depositor, uint256 amount);
-    event PolicyUpdated(address indexed target, bool allowed);
+    event SenderUpdated(address indexed sender, bool allowed);
 
     error Unauthorized();
     error NotEntryPoint();
-    error PolicyDenied(address target);
+    error SenderNotAllowed(address sender);
 
-    /// @dev Allowlist: if any policy is set, only allowed targets are sponsored.
-    ///      If empty (default), all UserOps are sponsored.
-    mapping(address => bool) public allowedTargets;
-    bool public policyEnabled;
+    /// @dev Smart accounts this paymaster pays for. Starts empty, so it starts by paying for nobody.
+    mapping(address => bool) public allowedSenders;
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert Unauthorized();
@@ -96,13 +96,8 @@ contract ADIPaymaster {
         PackedUserOperation calldata userOp,
         bytes32, /* userOpHash */
         uint256 /* maxCost */
-    ) external onlyEntryPoint returns (bytes memory context, uint256 validationData) {
-        if (policyEnabled) {
-            // Extract the target address from callData (first 4 bytes = selector, next 32 = address)
-            // This is a simplified check — production paymasters decode callData properly.
-            address target = userOp.sender;
-            if (!allowedTargets[target]) revert PolicyDenied(target);
-        }
+    ) external view onlyEntryPoint returns (bytes memory context, uint256 validationData) {
+        if (!allowedSenders[userOp.sender]) revert SenderNotAllowed(userOp.sender);
         // validationData = 0 means valid immediately, no time bounds
         return (abi.encode(userOp.sender), 0);
     }
@@ -148,13 +143,10 @@ contract ADIPaymaster {
 
     // ─── Policy ───────────────────────────────────────────────────────────────
 
-    function setPolicy(address target, bool allowed) external onlyOwner {
-        allowedTargets[target] = allowed;
-        emit PolicyUpdated(target, allowed);
-    }
-
-    function setPolicyEnabled(bool enabled) external onlyOwner {
-        policyEnabled = enabled;
+    /// @notice Say whose fees you pay. Take somebody off again with allowed = false.
+    function allowSender(address sender, bool allowed) external onlyOwner {
+        allowedSenders[sender] = allowed;
+        emit SenderUpdated(sender, allowed);
     }
 
     // ─── Receive ──────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-﻿# simple-dao - ADI Chain Example
+# simple-dao - ADI Chain Example
 
 A minimal DAO with on-chain governance and treasury on ADI Chain Testnet. Members submit proposals, vote by wallet, and execute passing proposals to release funds - all from a single-file HTML frontend.
 
@@ -67,17 +67,23 @@ Open [http://localhost:8081](http://localhost:8081) in your browser.
 |---|---|
 | Name | ADI Community DAO |
 | Voting duration | 3 days |
-| Quorum | 20 % of members |
+| Yes votes needed | 51 % of all members |
 
 To customise, edit the constructor arguments in `script/DAO.s.sol`.
 
 ## Governance flow
 
-1. **Join** - any wallet can call `join()` to become a member
+1. **Add members** - only the owner can, with `addMember()`
 2. **Propose** - members submit proposals (description + optional treasury release amount)
 3. **Vote** - one vote per member per proposal (`FOR` or `AGAINST`), during the voting window
-4. **Finalize** - anyone calls `finalize()` after the deadline to record the outcome
+4. **Finalize** - anyone calls `finalize()` after the deadline. It passes when enough of all members said yes, and more yes than no
 5. **Execute** - anyone calls `execute()` on a passed proposal to release treasury funds
+
+## Why it changed
+
+In my first version anybody could join, and 20% of the members had to vote. I attacked it myself and it was bad: one person with a few wallets could join, vote yes with all of them and take the whole treasury. A vote against could even help, because it counted towards the 20%.
+
+Now only the owner adds people and only yes votes count towards the number. The owner is still one person you have to trust, so for real money use something audited. The attacks are in [`tests/contracts`](../../tests/contracts).
 
 ## Network info
 

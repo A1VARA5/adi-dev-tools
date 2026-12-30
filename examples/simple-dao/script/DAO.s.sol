@@ -33,7 +33,7 @@ contract DAOScript is Script {
         DAO dao = new DAO(
             "ADI Community DAO",   // name shown in frontend
             3 days,                // voting window (3 days per proposal)
-            20                     // quorum: 20% of members must vote
+            51                     // 51% of all members have to say yes
         );
 
         console.log("==========================================================");
@@ -41,7 +41,7 @@ contract DAOScript is Script {
         console.log("Address:", address(dao));
         console.log("Name:", dao.name());
         console.log("Voting duration: 3 days");
-        console.log("Quorum: 20%");
+        console.log("Yes votes needed: 51% of all members");
         console.log("==========================================================");
         console.log("Next steps:");
         console.log("1. Open frontend/index.html and set CONTRACT_ADDRESS to:");

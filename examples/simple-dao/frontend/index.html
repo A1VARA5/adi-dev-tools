@@ -142,7 +142,7 @@
     <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
       <span class="chain-badge">ADI Testnet</span>
       <span class="member-badge" id="memberBadge" style="display:none;">Member ✓</span>
-      <button class="btn btn-outline btn-sm" id="joinBtn" onclick="joinDAO()" style="display:none;">Join DAO</button>
+      <span class="chain-badge" id="notMember" style="display:none;">Not a member, the owner adds people</span>
       <button class="btn btn-primary" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
     </div>
   </div>
@@ -211,7 +211,8 @@ import { BrowserProvider, Contract, JsonRpcProvider, formatEther, parseEther, Ze
   from "https://esm.sh/ethers@6?bundle";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-// TODO: Replace with your deployed DAO address after running the deploy script
+// TODO: Replace with your deployed DAO address after running the deploy script.
+// This one is my first demo with the old rules (anybody could join), so only use it to look around.
 const CONTRACT_ADDRESS = "0x27887d5eb2F420f6Df2eE6D04870f82C723CB130";
 
 const ADI_TESTNET = {
@@ -232,7 +233,6 @@ const CONTRACT_ABI = [
   "function votingDuration() view returns (uint256)",
   "function quorumPercent() view returns (uint256)",
   "function getProposal(uint256) view returns (uint256,address,string,address,uint256,uint256,uint256,uint256,uint8)",
-  "function join()",
   "function propose(string,address,uint256) returns (uint256)",
   "function vote(uint256,bool)",
   "function finalize(uint256)",
@@ -299,7 +299,7 @@ async function loadDAOInfo() {
     if (currentAddress) {
       isMember = await rc.members(currentAddress);
       document.getElementById("memberBadge").style.display = isMember ? "inline-flex" : "none";
-      document.getElementById("joinBtn").style.display     = isMember ? "none" : "inline-flex";
+      document.getElementById("notMember").style.display   = isMember ? "none" : "inline-flex";
       document.getElementById("proposeCard").style.display = isMember ? "block" : "none";
     }
   } catch (err) {
@@ -417,20 +417,6 @@ async function loadProposals() {
 window.loadProposals = loadProposals;
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
-async function joinDAO() {
-  if (!contract) return toast("Connect wallet first.", "err");
-  try {
-    toast("Joining the DAO...", "info");
-    const tx = await contract.join();
-    await tx.wait();
-    toast("You are now a member! ✔", "ok");
-    await refreshAll();
-  } catch (err) {
-    toast("Join failed: " + (err?.reason || err?.message), "err");
-  }
-}
-window.joinDAO = joinDAO;
-
 async function createProposal() {
   if (!contract) return toast("Connect wallet first.", "err");
   const desc      = document.getElementById("propDesc").value.trim();

@@ -7,10 +7,12 @@
     "dist"
   ],
   "exports": {
+    "./src/*.sol": "./src/*.sol",
     "./system": {
       "types": "./dist/system/index.d.ts",
       "default": "./dist/system/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsc",

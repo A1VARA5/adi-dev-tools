@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+interface IERC721Receiver {
+    function onERC721Received(address operator, address from, uint256 tokenId, bytes calldata data) external returns (bytes4);
+}
+
 /**
  * @title NFT
  * @notice Simple ERC-721 collection for the nft-mint example dApp.
@@ -50,6 +54,8 @@ contract NFT {
     error MaxSupplyReached();
     error InsufficientPayment();
     error TransferToZeroAddress();
+    error WrongOwner();
+    error ReceiverCantHoldNFTs();
     error NotOwnerNorApproved();
 
     modifier onlyOwner() {
@@ -121,6 +127,7 @@ contract NFT {
             msg.sender != _tokenApprovals[tokenId] &&
             !_operatorApprovals[tokenOwner][msg.sender]
         ) revert NotOwnerNorApproved();
+        if (from != tokenOwner) revert WrongOwner();
         delete _tokenApprovals[tokenId];
         _balances[from]--;
         _balances[to]++;
@@ -129,7 +136,21 @@ contract NFT {
     }
 
     function safeTransferFrom(address from, address to, uint256 tokenId) external {
+        safeTransferFrom(from, to, tokenId, "");
+    }
+
+    /// @notice Asks a contract if it can hold NFTs before it gets one, otherwise the NFT is stuck there.
+    function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory data) public {
         transferFrom(from, to, tokenId);
+        if (to.code.length == 0) return;
+        try IERC721Receiver(to).onERC721Received(msg.sender, from, tokenId, data) returns (bytes4 answer) {
+            if (answer != IERC721Receiver.onERC721Received.selector) revert ReceiverCantHoldNFTs();
+        } catch { revert ReceiverCantHoldNFTs(); }
+    }
+
+    /// @notice ERC-165, this is how wallets and explorers see that it's an NFT (and that it has metadata).
+    function supportsInterface(bytes4 id) external pure returns (bool) {
+        return id == 0x01ffc9a7 || id == 0x80ac58cd || id == 0x5b5e139f;
     }
 
     // ─── Minting ──────────────────────────────────────────────────────────────
