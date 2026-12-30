@@ -56,6 +56,18 @@ test("make a vote, join, vote, and find everything again later", async () => {
   const back = await open(one, { context: a.context() }); await back.waitForSelector("text=/voted for Pizza/");
   const other = await open(one); await other.waitForSelector("text=/already joined, but not in this browser/");
 });
+test("the result stays hidden until everybody voted, and then it says who won", async () => {
+  const { host, people: [a, b] } = await ready("Secret?");
+  await vote(a, 1); await a.waitForSelector(".mark");
+  await host.reload(); await links(host);
+  for (const p of [a, host]) { assert.match(await p.locator("main").innerText(), /result stays hidden/); assert.equal(await p.locator(".count").count(), 0); }
+  assert.match(await host.locator(".head").innerText(), /1 of the 2 people who joined have voted/);
+  await vote(b, 1); await b.waitForSelector(".count");
+  assert.match(await b.locator("main").innerText(), /Pizza won with 2 of 2 votes/);
+  await a.waitForSelector(".count", { timeout: 25_000 });
+  await host.reload(); await host.waitForSelector(".count");
+  assert.match(await host.locator(".head").innerText(), /Everybody voted/); assert.doesNotMatch(await host.locator(".head").innerText(), /open/i);
+});
 test("the private link votes in another browser, and the same person can't vote again there", async () => {
   const { people: [a] } = await ready("Move?"), phone = await open(a.url().slice(site.url.length));
   await vote(phone, 0); await phone.waitForSelector(".mark");
@@ -173,4 +185,11 @@ test("made up vote numbers and addresses", async () => {
   for (const v of ["1.5", "1e30", "-1", "x"]) { const p = await open(`/#v=${v}`); await p.waitForSelector("text=no vote with that number"); await p.close(); }
   const { hostname, port } = new URL(site.url), { request } = await import("node:http");
   assert.equal(await new Promise((ok, no) => request({ hostname, port, path: "//" }, (r) => ok(r.statusCode)).on("error", no).end()), 404);
+});
+test("at the deadline the result comes out even when somebody didn't vote", async () => {
+  const { host, people: [a] } = await ready("Late?");
+  await vote(a, 0); await a.waitForSelector(".mark");
+  await host.evaluate(() => fetch("/rpc", { method: "POST", body: JSON.stringify([{ id: 1, method: "evm_increaseTime", params: [90_000] }, { id: 2, method: "evm_mine", params: [] }]) }));
+  await host.reload(); await host.waitForSelector(".count");
+  assert.match(await host.locator("main").innerText(), /Soup won with 1 of 1 vote\./);
 });

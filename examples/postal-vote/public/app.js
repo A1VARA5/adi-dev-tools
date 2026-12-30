@@ -93,7 +93,7 @@ async function privatePage([secret, seed], id, here) {
         h("p", {}, "Come back to this page in this browser. If you want to vote somewhere else, take your private link with you, and don't show it to anybody."), h("div", { className: "btns" }, myLink())), stamp("Postage paid", postmark("JOINED", "WAIT"))));
       continue;
     }
-    if (now === "closed") return show(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, "This vote is over and you didn't vote.")), stamp("Vote closed")), count(vote), seeAll(id));
+    if (now === "closed") return show(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, "This vote is over and you didn't vote.")), stamp("Vote closed")), ...result(vote, now), seeAll(id));
     return voteForm({ vote, id, secret, seed, own, here });
   }
 }
@@ -143,16 +143,32 @@ function voteForm({ vote, id, secret, seed, own, here }) {
     crowd < 5 && h("p", {}, h("b", {}, `With only ${crowd} ${crowd === 1 ? "person" : "people"} it's easy to guess who voted what.`)),
     h("p", { className: "soft" }, `Open until ${when(vote.closes)}.`)), stamp("Postage paid")), form);
 }
+const everybody = (vote, now) => now === "open" && vote.cast > 0 && vote.cast === vote.members.length;
+/** Shows how it went, but only when nobody can vote any more. Otherwise people could watch the count and guess who voted. */
+function result(vote, now) {
+  if (now !== "closed" && !everybody(vote, now)) return [h("ul", { className: "peek" }, vote.options.map((o) => h("li", {}, o))),
+    h("p", {}, `The result stays hidden here until everybody who joined has voted, or until ${when(vote.closes)}. It isn't a secret on ADI itself, so somebody technical could look it up.`)];
+  const best = Math.max(...vote.counts), top = vote.options.filter((_, i) => vote.counts[i] === best), all = `${vote.cast} ${vote.cast === 1 ? "vote" : "votes"}`;
+  return [h("h2", {}, !best ? "Nobody voted." : top.length === 1 ? `${top[0]} won with ${best} of ${all}.` : `It's a tie between ${top.slice(0, -1).join(", ")} and ${top.at(-1)}, with ${best} each.`), count(vote)];
+}
 async function counted(vote, id, own, choice, fresh, here) {
-  const status = h("p", { className: "soft" }, "Looking if it's final on Ethereum..."), sheet = (done) => head(fresh && !done ? "fresh" : "", h("div", {}, h("h1", {}, vote.question),
-    h("p", {}, "You voted for ", h("b", {}, vote.options[choice - 1]), ". It's counted and nobody can change it. Only you can see this, the public list just shows one more vote."), status),
+  const status = h("p", { className: "soft" }, "Looking if it's final on Ethereum..."), sheet = (done) => head(fresh && !now && !done ? "fresh" : "", h("div", {}, h("h1", {}, vote.question),
+    h("p", {}, "You voted for ", h("b", {}, vote.options[choice - 1]), ". It's counted and nobody can change it. Only you can see this, everybody else just sees that one more person voted."), status),
     stamp("Postage paid", postmark(done ? "FINAL" : "COUNTED", done ? "ETHEREUM" : "ON ADI")));
-  show(sheet(false), count(vote), seeAll(id));
-  for (; here(); await wait(20_000)) {
-    const old = await finalVote(ask, contract, id, own);
+  let now = null, done = false;
+  const draw = () => show(sheet(done), ...(now ? result(vote, now) : []), seeAll(id));
+  draw();
+  for (; here(); await wait(10_000)) {
+    if (document.hidden && now) continue;
+    const [v, stageNow, old] = await Promise.all([readVote(ask, contract, id).catch(() => null), stage(ask, contract, id).catch(() => null), done ? null : finalVote(ask, contract, id, own)]);
     if (!here()) return;
-    if (old?.choice) { status.textContent = "Ethereum has checked the proof for your vote's block, so it's final there too."; show(sheet(true), count(vote), seeAll(id)); return; }
-    status.textContent = old ? "It's on ADI now and on its way to Ethereum. This page shows when it's final there." : "I can't see right now if it's final on Ethereum.";
+    if (v && stageNow) [vote, now] = [v, stageNow];
+    if (!done) {
+      done = Boolean(old?.choice);
+      status.textContent = done ? "Ethereum has checked the proof for your vote's block, so it's final there too." : old ? "It's on ADI now and on its way to Ethereum. This page shows when it's final there." : "I can't see right now if it's final on Ethereum.";
+    }
+    draw();
+    if (done && (now === "closed" || vote.cast === vote.members.length)) return;
   }
 }
 
@@ -176,8 +192,8 @@ async function votePage(id, here) {
       if (!here()) return;
       const crowd = vote.members.length, all = vote.joined.length;
       const line = now === "joining" ? `${crowd} of ${all} people joined. Voting opens when everybody is in, or on ${when(vote.joinBy)}.`
-        : `${vote.cast} of the ${crowd} people who joined have voted${final ? `, and ${final.cast} of those votes ${final.cast === 1 ? "is" : "are"} final on Ethereum` : ""}. ${now === "closed" ? "The vote is over." : `Open until ${when(vote.closes)}.`}`;
-      live.replaceChildren(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, line)), stamp({ joining: "Joining now", open: "Vote open", closed: "Vote closed" }[now])), count(vote),
+        : `${vote.cast} of the ${crowd} people who joined have voted${final ? `, and ${final.cast} of those votes ${final.cast === 1 ? "is" : "are"} final on Ethereum` : ""}. ${now === "closed" || everybody(vote, now) ? "The vote is over." : `Open until ${when(vote.closes)}.`}`;
+      live.replaceChildren(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, line)), stamp(everybody(vote, now) ? "Everybody voted" : { joining: "Joining now", open: "Vote open", closed: "Vote closed" }[now])), ...result(vote, now),
         h("h2", {}, "Who joined"), h("ul", { className: "papers" }, vote.joined.map((j, i) => h("li", { className: j ? "in" : "" }, `No. ${i + 1}`, h("b", {}, j ? "Joined" : "Not yet")))),
         h("p", { className: "soft" }, "You can see who joined, but not who voted or what they picked. The person who made this vote made the ballots too, so they could have kept some for themselves. Know how many people should have one, and compare."));
       note.to("");
@@ -305,7 +321,7 @@ async function hostPage(here) {
     h("label", { className: "f" }, "What are you asking?", h("input", { type: "text", name: "question", maxLength: 200, required: true, autocomplete: "off", placeholder: "Where do we eat on Friday?" })),
     h("fieldset", {}, h("legend", {}, "The answers"), options), h("div", { className: "btns" }, more),
     h("label", { className: "f" }, "How many people?", n),
-    h("div", { className: "two" }, [["joinBy", "Everybody joins until", 1], ["closes", "Voting closes", 3]].map(([name, text, days]) => h("label", { className: "f" }, text, h("input", { type: "datetime-local", name, required: true, value: local(new Date(Date.now() + days * 86_400_000)) })))),
+    h("div", { className: "two" }, [["joinBy", "Everybody joins until", 0.5], ["closes", "Voting closes", 1]].map(([name, text, days]) => h("label", { className: "f" }, text, h("input", { type: "datetime-local", name, required: true, value: local(new Date(Date.now() + days * 86_400_000)) })))),
     cost, go, out);
   const gas = await prices(ask, 1).then(() => true, () => false), cache = new Map();
   if (!here()) return;

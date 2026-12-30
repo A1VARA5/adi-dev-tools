@@ -58,6 +58,7 @@ Everything that talks to the chain is in [`public/vote.js`](public/vote.js).
 - In a small group you can still guess. If all 10 people pick pizza, everybody knows what you picked.
 - Whoever makes the vote could keep some ballots and join with them. The page shows how many joined, so people can count.
 - Everybody can see who joined, only not who voted.
+- The page hides the result until everybody has voted or the time is up, so people can't watch the count and guess. On ADI itself each choice is public right away, only without a name, so somebody technical who knows when you voted can still guess.
 - The node you talk to sees your internet address when you join and when you vote.
 - Your secret lives in the browser where you joined. If you lose that browser and didn't copy your private link, you can't vote.
 - Everybody has the postbox keys, so somebody with a ballot could empty or break the postboxes. That can't change a vote or stop it for good, because any wallet can send a sealed vote and the page offers that. But then everybody sees which wallet sent it.
