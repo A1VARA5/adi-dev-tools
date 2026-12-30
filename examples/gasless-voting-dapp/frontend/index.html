@@ -368,7 +368,7 @@
     <div class="toast-title" id="toast-title"></div>
     <div class="toast-sub" id="toast-sub"></div>
   </div>
-  <button class="toast-close" onclick="hideToast()">�-</button>
+  <button class="toast-close" onclick="hideToast()" aria-label="Close">&times;</button>
 </div>
 
 <!-- ── Config banner ────────────────────────────────────────────────────── -->
@@ -381,7 +381,7 @@
 <header>
   <div class="header-top">
     <div class="logo">
-      <div class="logo-icon">�-�️</div>
+      <div class="logo-icon">&#9989;</div>
       <span class="logo-text">Gasless Voting</span>
     </div>
     <span class="gasless-badge">⚡ 0 GAS FOR VOTERS</span>
@@ -580,6 +580,8 @@ async function ensureADINetwork() {
       blockExplorerUrls: ['https://explorer.ab.testnet.adifoundation.ai'],
     }],
   });
+  // The wallet can say yes and still stay where it is, and then this page would spend real ETH.
+  if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 99999) throw new Error("Your wallet is still on another chain. Switch it to ADI Testnet and connect again.");
 }
 
 // ── Refresh all state ─────────────────────────────────────────────────────────
@@ -826,6 +828,8 @@ function escHtml(str) {
     } catch {}
   }
   setInterval(loadBlockNumber, 10000);
-})();</script>
+})();
+window.ethereum?.on?.("chainChanged", () => location.reload());
+</script>
 </body>
 </html>

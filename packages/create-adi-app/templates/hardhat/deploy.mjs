@@ -4,18 +4,30 @@
  * Plain ethers, no Hardhat Ignition. This is the way that's tested on ADI.
  *
  * Usage:
- *   node deploy.mjs                            # deploys Counter.sol
- *   CONTRACT=Voting node deploy.mjs            # deploys Voting.sol
+ *   npm run deploy                     # Counter.sol on testnet
+ *   npm run deploy Voting              # Voting.sol on testnet
+ *   npm run deploy:mainnet Voting      # Voting.sol on mainnet, costs real ADI
+ *   node deploy.mjs Voting --plan      # only says what it would do
  */
 
-import { ethers } from "ethers";
 import { readFileSync } from "fs";
-import { config } from "dotenv";
 
-config();
+const words = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const NETWORK = words.find((w) => w === "mainnet" || w === "testnet") ?? (process.env.NETWORK || "testnet");
+const CONTRACT_NAME = words.find((w) => w !== "mainnet" && w !== "testnet") ?? (process.env.CONTRACT || "Counter");
+const CHAIN_ID = { testnet: 99999, mainnet: 36900 }[NETWORK];
+if (!CHAIN_ID) {
+  console.error(`\n  Error: I don't know the network "${NETWORK}". It's testnet or mainnet.\n`);
+  process.exit(1);
+}
+if (process.argv.includes("--plan")) {
+  console.log(JSON.stringify({ contract: CONTRACT_NAME, network: NETWORK, chainId: CHAIN_ID }));
+  process.exit(0);
+}
 
-const CONTRACT_NAME = process.env.CONTRACT ?? "Counter";
-const NETWORK = process.env.NETWORK ?? "testnet";
+const { ethers } = await import("ethers");
+const { config } = await import("dotenv");
+config({ quiet: true });
 
 const RPC_URLS = {
   testnet: "https://rpc.ab.testnet.adifoundation.ai",
@@ -30,8 +42,8 @@ const EXPLORER_URLS = {
 const PRIVATE_KEY_ENV = NETWORK === "mainnet" ? "MAINNET_PRIVATE_KEY" : "TESTNET_PRIVATE_KEY";
 const rawKey = process.env[PRIVATE_KEY_ENV];
 
-if (!rawKey) {
-  console.error(`\n  Error: ${PRIVATE_KEY_ENV} is not set in .env\n`);
+if (!/^(0x)?[0-9a-fA-F]{64}$/.test(rawKey ?? "")) {
+  console.error(`\n  Error: put a real private key into ${PRIVATE_KEY_ENV} in .env. Use a new wallet, not the one with your money.\n`);
   process.exit(1);
 }
 
@@ -48,7 +60,7 @@ try {
   process.exit(1);
 }
 
-const provider = new ethers.JsonRpcProvider(RPC_URLS[NETWORK]);
+const provider = new ethers.JsonRpcProvider(RPC_URLS[NETWORK], CHAIN_ID);
 const wallet = new ethers.Wallet(privateKey, provider);
 
 console.log(`\n  Deploying ${CONTRACT_NAME} to ADI ${NETWORK}...`);
@@ -58,13 +70,14 @@ const balance = await provider.getBalance(wallet.address);
 console.log(`  Balance:  ${ethers.formatEther(balance)} ADI\n`);
 
 if (balance === 0n) {
-  console.error("  Error: Deployer has zero balance. Get testnet ADI from:");
-  console.error("  http://faucet.ab.testnet.adifoundation.ai\n");
+  console.error("  Error: this wallet has no ADI on " + NETWORK + ".");
+  if (NETWORK === "testnet") console.error("  Get some for free: http://faucet.ab.testnet.adifoundation.ai");
+  console.error("");
   process.exit(1);
 }
 
 // Default constructor arguments per contract.
-// Override at runtime: DEPLOY_ARGS='["My Poll",["Yes","No"]]' node deploy.mjs
+// Change them here, or set DEPLOY_ARGS to a JSON list, like ["My Poll",["Yes","No"]]
 const DEFAULT_ARGS = {
   Voting: ["My ADI Poll", ["Option A", "Option B", "Option C"]],
 };
@@ -82,7 +95,15 @@ const contract = await factory.deploy(...constructorArgs);
 const tx = contract.deploymentTransaction();
 console.log(`  Tx hash: ${tx?.hash}`);
 
-await contract.waitForDeployment();
+try {
+  const receipt = await tx.wait(1, 120_000);
+  if (!receipt) throw new Error("no answer");
+} catch (e) {
+  if (e.code === "CALL_EXCEPTION") console.error("\n  It's in a block, but it failed. Nothing got deployed.");
+  else console.error("\n  I don't know if it worked. Don't deploy again yet, look it up first:");
+  console.error(`  ${EXPLORER_URLS[NETWORK]}/tx/${tx.hash}\n`);
+  process.exit(1);
+}
 const address = await contract.getAddress();
 
 console.log(`\n  ✔ ${CONTRACT_NAME} deployed to: ${address}`);

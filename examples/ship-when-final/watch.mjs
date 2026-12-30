@@ -1,4 +1,5 @@
-// Watches an address on ADI and tells you when money that arrived there is final.
+// Watches an address on ADI and tells you when money that arrived there is final. It doesn't know your
+// orders, so check the amount and who paid before you ship.
 //
 //   node watch.mjs 0xYourAddress
 //   node watch.mjs 0xYourAddress --webhook https://your-shop.example/paid
@@ -20,7 +21,7 @@ async function arrivals(rpc, token, to, first, last) {
   return logs.map((l) => {
     const { from, value } = TRANSFER.parseLog(l).args;
     return { id: `${l.transactionHash}:${Number(l.logIndex)}`, from, to, amount: value.toString(), token, tx: l.transactionHash, block: Number(l.blockNumber) };
-  });
+  }).filter((p) => p.amount !== "0"); // anybody can send you 0, that's not a payment
 }
 
 /**
@@ -92,7 +93,7 @@ async function main() {
   console.log(`Watching ${to} on ${net.name}. Leave it running, Ctrl+C stops it.`);
   for (;;) {
     try {
-      await round(connect(net.rpcUrl), { token, to, state, save, onSeen: (p) => line("in, don't ship", p), onFinal: async (p) => { if (o.webhook) await deliver(o.webhook, secret, p); line("FINAL, ship it", p); } });
+      await round(connect(net.rpcUrl), { token, to, state, save, onSeen: (p) => line("in, don't ship", p), onFinal: async (p) => { if (o.webhook) await deliver(o.webhook, secret, p); line("final        ", p); } });
     } catch (e) { console.error(`${new Date().toTimeString().slice(0, 8)}  ${e.message}. Trying again.`); }
     await new Promise((r) => setTimeout(r, Number(o.every) * 1000));
   }

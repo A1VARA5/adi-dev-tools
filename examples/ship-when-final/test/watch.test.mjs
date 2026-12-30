@@ -73,3 +73,11 @@ test("the shop can tell a real webhook from a fake one", async () => {
   await assert.rejects(deliver(url, secret, { id: "9" }), /500/);
   shop.close();
 });
+
+test("somebody sending 0 isn't a payment", async () => {
+  const c = chain(), w = watcher(c);
+  await w.round();
+  c.logs.push(log(105, 1, 0), log(105, 2)); c.sealed = c.executed = 110;
+  await w.round();
+  assert.deepEqual([w.seen, w.final], [["2"], ["2"]]);
+});

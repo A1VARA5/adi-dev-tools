@@ -16,6 +16,7 @@ export async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
 
   // 1. Copy base template
   await fs.copy(templateDir, outputDir);
+  await fs.copy(path.join(templateDir, "..", "ADI-NOTES.md"), path.join(outputDir, "ADI-NOTES.md"));
 
   // 2. Patch config files with the user's project name
   if (template === "hardhat") {
@@ -33,6 +34,8 @@ export async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
     await fs.remove(path.join(contractsDir, "Voting.sol")).catch(() => {});
     await fs.remove(path.join(scriptDir, "Voting.s.sol")).catch(() => {});
     await fs.remove(path.join(outputDir, "frontend", "voting.html")).catch(() => {});
+    await fs.remove(path.join(outputDir, "ignition", "modules", "Voting.ts"));
+    await fs.remove(path.join(outputDir, "test", "Voting.test.mjs"));
   }
 
   // 4. Write .env file (copy from .env.example)
@@ -69,10 +72,10 @@ export async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
   if (template === "hardhat") {
     console.log(`    ${pc.cyan("npm install")}`);
     console.log(`    ${pc.cyan("# Set TESTNET_PRIVATE_KEY in .env")}`);
-    console.log(`    ${pc.cyan("npm run compile")}`);
+    console.log(`    ${pc.cyan("npm test")}`);
     console.log(`    ${pc.cyan("npm run deploy")}`);
     if (includeVotingExample) {
-      console.log(`    ${pc.cyan("CONTRACT=Voting npm run deploy")}`);
+      console.log(`    ${pc.cyan("npm run deploy Voting")}`);
     }
   } else {
     console.log(`    ${pc.cyan("# Set TESTNET_PRIVATE_KEY in .env")}`);
@@ -86,9 +89,10 @@ export async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
   }
 
   if (includeVotingExample) {
-    console.log(`\n  ${pc.yellow("Voting frontend")}: paste your Voting contract address into ${pc.cyan("frontend/voting.html")} line 234, then serve with ${pc.cyan("npx serve frontend")}`);
+    console.log(`\n  ${pc.yellow("Voting frontend")}: paste your Voting contract address into ${pc.cyan("frontend/voting.html")} at CONTRACT_ADDRESS, then serve with ${pc.cyan("npx serve frontend")}`);
   }
 
+  console.log(`\n  Read ${pc.cyan("ADI-NOTES.md")} first, it's short and it's the things that are different here.`);
   console.log(`\n  Testnet faucet: ${pc.underline("http://faucet.ab.testnet.adifoundation.ai")}`);
   console.log(`  Testnet explorer: ${pc.underline("https://explorer.ab.testnet.adifoundation.ai")}\n`);
 }

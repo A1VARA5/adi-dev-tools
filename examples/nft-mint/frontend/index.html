@@ -228,6 +228,8 @@ async function connectWallet() {
   try {
     // Add / switch to ADI testnet - wallet_addEthereumChain handles both cases
     await window.ethereum.request({ method: "wallet_addEthereumChain", params: [ADI_TESTNET] });
+    // The wallet can say yes and still stay where it is, and then this page would spend real ETH.
+    if (Number(await window.ethereum.request({ method: "eth_chainId" })) !== 99999) throw new Error("Your wallet is still on another chain. Switch it to ADI Testnet and connect again.");
     provider = new BrowserProvider(window.ethereum);
     signer   = await provider.getSigner();
     contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);

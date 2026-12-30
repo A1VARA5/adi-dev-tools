@@ -66,14 +66,23 @@ export function getBrowserProvider(): ethers.BrowserProvider {
 
 /**
  * Returns a signer from the browser wallet after requesting account access.
+ * Throws when the wallet is on another chain, because there it would pay with real ETH.
+ * Say which network you want and it has to be that one, otherwise both ADI networks are fine.
  *
  * @example
- * const signer = await getADISigner();
+ * await switchToADITestnet();
+ * const signer = await getADISigner("testnet");
  * const tx = await contract.connect(signer).myMethod();
  */
-export async function getADISigner(): Promise<ethers.JsonRpcSigner> {
+export async function getADISigner(network?: "testnet" | "mainnet"): Promise<ethers.JsonRpcSigner> {
   const provider = getBrowserProvider();
-  return provider.getSigner();
+  const signer = await provider.getSigner();
+  const now = Number(await provider.send("eth_chainId", []));
+  const wanted = network ? [network === "mainnet" ? ADI_MAINNET : ADI_TESTNET] : [ADI_MAINNET, ADI_TESTNET];
+  if (!wanted.some((n) => n.chainId === now)) {
+    throw new Error(`The wallet is on chain ${now}, not on ADI (${wanted.map((n) => n.chainId).join(" or ")}). Call switchToADITestnet() or switchToADIMainnet() first.`);
+  }
+  return signer;
 }
 
 /**

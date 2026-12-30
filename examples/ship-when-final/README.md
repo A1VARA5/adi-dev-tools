@@ -12,9 +12,11 @@ node watch.mjs 0xYourAddress
 It watches USDC on mainnet and prints a line when a payment arrives, and another when it's final:
 
 ```
-03:10:59  FINAL, ship it  1.040859 from 0xC76c...  https://explorer...
+03:10:59  final          1.040859 from 0xC76c...  https://explorer...
 03:11:22  in, don't ship  1.000004 from 0x4796...  https://explorer...
 ```
+
+It tells you that the money is final, not that it's the right amount for an order. Your shop has to check that, and who paid. Transfers of 0 are skipped, because anybody can send you those.
 
 ## Tell my shop
 

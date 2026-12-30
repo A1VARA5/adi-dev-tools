@@ -9,10 +9,19 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as sdk from "../packages/sdk/dist/index.js";
-const { Wallet, Interface } = createRequire(new URL("../packages/sdk/package.json", import.meta.url))("ethers");
+const NULLIFIER = /NULLIFIER = "(0x\w{40})"/.exec(readFileSync(new URL("../apps/ship-or-wait/lib/where.mjs", import.meta.url), "utf8"))[1];
+const BRIDGEHUB = "0x7a38c18a229ef8a0ae7104ba272a46280f2d59cb";
+const { Wallet, Interface, id } = createRequire(new URL("../packages/sdk/package.json", import.meta.url))("ethers");
 
 const results = [];
-const call = async (net, method, params = []) => {
+// One question at a time for each network, ADI blocks you for a while if you ask too much at once.
+const queue = new Map();
+const call = (net, method, params = []) => {
+  const mine = (queue.get(net.rpcUrl) ?? Promise.resolve()).then(() => ask(net, method, params));
+  queue.set(net.rpcUrl, mine.catch(() => {}));
+  return mine;
+};
+const ask = async (net, method, params) => {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(net.rpcUrl, {
@@ -20,7 +29,9 @@ const call = async (net, method, params = []) => {
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
       if (r.status === 429 || r.status >= 500) throw new Error("http " + r.status);
-      return await r.json();
+      const j = await r.json();
+      if (!("result" in j) && !j.error) throw new Error("half an answer");
+      return j;
     } catch (e) {
       if (i === 2) throw new Offline(`${method}: ${e.message}`);
       await new Promise((ok) => setTimeout(ok, 1000 * (i + 1)));
@@ -37,7 +48,9 @@ const fact = async (name, test) => {
   }
 };
 const is = (got, want) => (got === want ? true : `got ${JSON.stringify(got)}, we say ${JSON.stringify(want)}`);
-const hasCode = async (net, a) => { const r = await call(net, "eth_getCode", [a, "latest"]); return r.result?.length > 2; };
+// An error isn't "no code". It means nobody checked.
+const answer = async (...q) => { const r = await call(...q); if (typeof r.result !== "string") throw new Offline(`${q[1]}: ${r.error?.message ?? "no result"}`); return r.result; };
+const hasCode = async (net, a) => (await answer(net, "eth_getCode", [a, "latest"])).length > 2;
 const text = (hex) => Buffer.from(hex.slice(2), "hex").toString().replace(/[^\x21-\x7e]/g, "");
 
 const nets = { mainnet: sdk.ADI_MAINNET, testnet: sdk.ADI_TESTNET };
@@ -54,6 +67,7 @@ for (const [n, net] of Object.entries(nets)) {
   for (const m of ["eth_sendUserOperation", "eth_supportedEntryPoints"]) jobs.push(fact(`${n}: the RPC is not a bundler (${m})`, async () => is((await call(net, m)).error?.code, -32601)));
   jobs.push(fact(`${n}: finality methods answer`, async () => is(typeof (await call(net, "zks_getFinalityStatus")).result?.lastExecutedBlock, "number")));
   jobs.push(fact(`${n}: the RPC knows the pending tag`, async () => is(!!(await call(net, "eth_getBlockByNumber", ["pending", false])).result, true)));
+  jobs.push(fact(`${n}: block.prevrandao is always 1`, async () => is(Number(await answer(net, "eth_call", [{ data: "0x445f5260205ff3" }, "latest"])), 1)));
   // With no code there is nothing to call, so our docs tell people not to.
   for (const [k, a] of [["nonce holder", "0x8003"], ["contract deployer", "0x8006"]]) jobs.push(fact(`${n}: ${k} (${a}) has no code`, async () => is(await hasCode(net, "0x" + a.slice(2).padStart(40, "0")), false)));
   jobs.push(fact(`${n}: EIP-7702 works`, async () => {
@@ -70,6 +84,14 @@ for (const [n, net] of Object.entries(nets)) {
 }
 for (const [k, a, want] of [["ddsc", sdk.L2_CONTRACTS.ddsc, "DDSC"], ["usdc", sdk.L2_CONTRACTS.usdc, "USDC.e"], ["wadi", sdk.L2_CONTRACTS.wadi, "WADI"]])
   jobs.push(fact(`mainnet: ${k} calls itself ${want}`, async () => { const s = text((await call(nets.mainnet, "eth_call", [{ to: a, data: "0x95d89b41" }, "latest"])).result ?? "0x"); return s.endsWith(want) ? true : `it says ${s}`; }));
+
+// Bridge Watch pays people through this contract, so it has to be the one ADI's bridge really uses.
+const ethereum = { rpcUrl: "https://ethereum-rpc.publicnode.com" };
+jobs.push(fact("ethereum: ADI's bridge still uses our L1 Nullifier", async () => {
+  const router = "0x" + (await answer(ethereum, "eth_call", [{ to: BRIDGEHUB, data: id("assetRouter()").slice(0, 10) }, "latest"])).slice(26);
+  const now = "0x" + (await answer(ethereum, "eth_call", [{ to: router, data: id("L1_NULLIFIER()").slice(0, 10) }, "latest"])).slice(26);
+  return is(now, NULLIFIER.toLowerCase());
+}));
 
 // The registries are proxies, so look for each function in the contract behind them.
 for (const [k, a, abi] of [["identity", sdk.ERC8004_REGISTRIES.identity, sdk.ERC8004_IDENTITY_ABI], ["reputation", sdk.ERC8004_REGISTRIES.reputation, sdk.ERC8004_REPUTATION_ABI], ["validation", sdk.ERC8004_REGISTRIES.validation, sdk.ERC8004_VALIDATION_ABI]])

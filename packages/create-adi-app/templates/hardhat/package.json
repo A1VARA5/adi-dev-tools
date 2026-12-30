@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "compile": "hardhat compile",
-    "test": "hardhat test",
+    "test": "hardhat compile && node --test test/*.test.mjs",
     "deploy": "node deploy.mjs",
-    "deploy:mainnet": "NETWORK=mainnet node deploy.mjs"
+    "deploy:mainnet": "node deploy.mjs mainnet"
   },
   "dependencies": {
     "dotenv": "^16.0.0",
