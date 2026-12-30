@@ -5,15 +5,15 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
 
-export const node = (network) => ({
-  async send(method, params) {
-    const r = await fetch(NETS[network].rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(8_000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const j = await r.json();
-    if (j.error) throw new Error(j.error.message);
-    return j.result;
-  },
-});
+export async function call(url, method, params) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(8_000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  if (!("result" in j)) throw new Error("the node gave half an answer");
+  return j.result;
+}
+export const node = (network) => ({ send: (method, params) => call(NETS[network].rpcUrl, method, params) });
 
 /** "1.5" with 6 decimals is 1500000. Null when it isn't a clean positive number. */
 function units(text, decimals) {
@@ -30,9 +30,9 @@ function human(n, decimals) {
 /**
  * answer: "ship"                 final on Ethereum, and the right address got at least that much
  *         "wait"                 everything's right so far, but it isn't final
- *         "no"                   failed, wrong address, too little, wrong token or not on mainnet
+ *         "no"                   I saw it, and it failed, went elsewhere, was too little, the wrong token or testnet money
  *         "final_but_unchecked"  final, but nobody told me who should've been paid what
- *         "unknown"              I couldn't check. Treat it like "wait"
+ *         "unknown"              I couldn't check, or the node hasn't seen it. Treat it like "wait"
  */
 export async function checkPayment({ tx, to, amount, token, network = "mainnet" }, connect = node) {
   const say = (answer, why, more = {}) => ({ answer, why, network, tx, ...more });
@@ -49,17 +49,17 @@ export async function checkPayment({ tx, to, amount, token, network = "mainnet" 
     const t = await rpc.send("eth_getTransactionByHash", [tx]);
     if (!t) {
       const other = network === "mainnet" ? await connect("testnet").send("eth_getTransactionByHash", [tx]).catch(() => null) : null;
-      return say("no", other ? "That's a testnet transaction, so it's play money." : `ADI ${network} has never seen that transaction. If it was sent seconds ago, ask again.`);
+      return other ? say("no", "That's a testnet transaction, so it's play money.") : say("unknown", `ADI's ${network} node doesn't know that transaction. Maybe it was just sent, maybe it doesn't exist. Don't ship, ask again in a minute.`);
     }
     const explorer = `${NETS[network].explorerUrl}/tx/${tx}`;
     if (!t.blockNumber) return say("wait", "It's sent, but it isn't in a block yet.", { explorer });
 
-    const [receipt, finality, chain, places] = await Promise.all([
-      rpc.send("eth_getTransactionReceipt", [tx]), getTransactionFinality(rpc, tx), getFinalityStatus(rpc),
+    const [receipt, finality, chain, block, places] = await Promise.all([
+      rpc.send("eth_getTransactionReceipt", [tx]), getTransactionFinality(rpc, tx), getFinalityStatus(rpc), rpc.send("eth_getBlockByNumber", [t.blockNumber, false]),
       native ? 18 : amount !== undefined && contract ? rpc.send("eth_call", [{ to: contract, data: "0x313ce567" }, "latest"]).then(Number) : null,
     ]);
     if (!receipt || !finality) return say("unknown", "ADI's node gave half an answer. Ask again in a minute.", { explorer });
-    const more = { explorer, stage: finality.stage };
+    const more = { explorer, stage: finality.stage, ...(block?.timestamp && { at: new Date(Number(block.timestamp) * 1000).toISOString() }) };
     if (receipt.status !== "0x1") return say("no", "The transaction failed, so don't count it as a payment. If it came from the bridge, look at the wallet's balance, the ADI can be there anyway.", more);
 
     let checked = false;
@@ -68,14 +68,16 @@ export async function checkPayment({ tx, to, amount, token, network = "mainnet" 
       const want = units(amount, places);
       if (want === null) return say("unknown", `The amount has to be a number above zero with ${places} decimals at most, like 12.50.`, more);
       let got = 0n;
+      const payers = new Set(native && same(t.to, to) ? [t.from] : []);
       if (native) got = same(t.to, to) ? BigInt(t.value) : 0n;
       else for (const l of receipt.logs) {
         if (!same(l.address, contract) || l.topics[0] !== TRANSFER || l.topics.length !== 3) continue;
         const [from, dest] = l.topics.slice(1).map((x) => "0x" + x.slice(26));
-        if (same(dest, to)) got += BigInt(l.data);
+        if (same(dest, to)) { got += BigInt(l.data); payers.add(from); }
         if (same(from, to)) got -= BigInt(l.data);
       }
       more.received = human(got, places);
+      if (payers.size) more.from = [...payers].slice(0, 5);
       if (got < want) return say("no", got > 0n ? `Only ${more.received} arrived, not ${amount}.` : `That address didn't end up with any of it${native ? ". I only see ADI sent straight to it" : ""}.`, more);
       checked = true;
     }
@@ -84,7 +86,7 @@ export async function checkPayment({ tx, to, amount, token, network = "mainnet" 
       return say("wait", "It's in, but Ethereum hasn't proven it yet. Don't ship.", more);
     }
     if (!checked) return say("final_but_unchecked", "It's final. I don't know who should've been paid or how much, so I can't say ship. Give me the address and the amount.", more);
-    return say("ship", `Final. ${more.received} arrived and nobody can take it back. Count this transaction for one order only.`, more);
+    return say("ship", `Final on Ethereum, ${more.received} arrived. Check it's your customer's wallet and not an old payment, and count this transaction for one order only.`, more);
   } catch {
     return say("unknown", "ADI's node didn't answer. Don't ship because of this, ask again in a minute.");
   }

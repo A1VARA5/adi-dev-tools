@@ -18,7 +18,7 @@ $("f").addEventListener("submit", async (e) => {
     const a = await r.json();
     let link = null;
     if (a.explorer) { link = document.createElement("a"); link.href = a.explorer; link.rel = "noreferrer"; link.textContent = "See it in the explorer"; }
-    show({ ship: "ship", no: "no" }[a.answer] ?? "wait", TITLES[a.answer], a.why, a.blocksLeft ? `${a.blocksLeft} blocks left to prove.` : "", link);
+    show({ ship: "ship", no: "no" }[a.answer] ?? "wait", TITLES[a.answer], a.why, a.from ? `Paid by ${a.from.join(", ")}${a.at ? ` on ${new Date(a.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC` : ""}.` : "", a.blocksLeft ? `${a.blocksLeft} blocks left to prove.` : "", link);
   } catch {
     show("wait", "Don't know.", "I couldn't reach my own server. Check your connection and ask again.");
   }

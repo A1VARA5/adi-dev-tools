@@ -157,19 +157,6 @@
       }
     },
     {
-      "value": "0x6e369e616dd5a5cb0cd410f541c784033de89042",
-      "name": "Bytecode Supplier",
-      "now": "0x31926dda7084130eb9a3f06a8adc74516f954e49",
-      "since": "2026-12-09",
-      "source": "https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/commit/205c3a6",
-      "why": "This is the old Bytecode Supplier. ADI uses a different one now.",
-      "proof": {
-        "type": "getter",
-        "at": "0x08a1d2962fc29aa46e869a1e7561112cc1026efa",
-        "call": "L1_BYTECODES_SUPPLIER()"
-      }
-    },
-    {
       "value": "0x8c1c04acc865bbe9cf7951ce71698a01b30471a6",
       "name": "Proxy Admin",
       "now": "0x8140abb60c9afb5241d90af948cfa7644b2d3217",
@@ -229,6 +216,7 @@
     "0x2d6e82f1f8fba89a67cc8d742b12633db4732ca7": "not ADI's chain admin any more, but still the admin of the Bridgehub",
     "0x5400558dc0f72da34260c946147deb8711cde491": "used once for an upgrade, I can't prove it's wrong to use",
     "0x2a7343629ba7125bc7822aa132fee77bc0516db4": "Avail DA Validator, I can't prove it's out of use",
-    "0x3dbbd9f8e558e36398c9b366435121642b5d7aae": "Validium DA Validator, I can't prove it's out of use"
+    "0x3dbbd9f8e558e36398c9b366435121642b5d7aae": "Validium DA Validator, I can't prove it's out of use",
+    "0x6e369e616dd5a5cb0cd410f541c784033de89042": "ADI's docs show a newer Bytecode Supplier, but the main node still answers this one, and a node of your own stops at start when the two are different."
   }
 }

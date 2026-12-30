@@ -12,9 +12,11 @@ You give it a transaction, the address that should've been paid and the amount. 
 |---|---|
 | `ship` | final on Ethereum, and the right address got at least that much |
 | `wait` | everything's right so far, but it isn't final |
-| `no` | it failed, went to somebody else, was too little, the wrong token, or it's testnet money |
+| `no` | I saw it and it's bad: it failed, went to somebody else, was too little, the wrong token, or it's testnet money |
 | `final_but_unchecked` | final, but you didn't say who should've been paid what |
-| `unknown` | it couldn't check, so treat it like wait |
+| `unknown` | it couldn't check, or ADI's node doesn't know the transaction yet, so treat it like wait |
+
+You also get `from` and `at`, the wallet that paid and when. Everybody can see payments on a chain, so somebody could show you a payment another customer made, or one from last week. Check both before you ship.
 
 ## Where's my ADI?
 
@@ -54,6 +56,7 @@ That one takes a transaction from Ethereum or ADI, or a wallet.
 
 ## What it can't do
 
+- Final here means the proof is on Ethereum. Ethereum itself needs some minutes more to be completely sure about its own block, so for a really big payment also wait until ADI's `finalized` block has passed it.
 - It can't remember. One transaction pays for one order, so save the hashes you've already used.
 - It can't tell you if some other token is worth anything.
 - For plain ADI it only sees money sent straight to the address, not through a contract.

@@ -2,6 +2,7 @@
 import { adi, ask, live, DIAMOND, NEW_DEPOSIT, ROUTER } from "./where.mjs";
 
 const PIECE = 10_000, PIECES = 10, DAYS = 14; // most blocks a public node gives at once. 100,000 blocks are about 14 days
+const LATELY = 3 * 24 * 60; // minutes. ADI gets about one deposit a day
 const STUCK = 30, LATE = 180; // minutes. A deposit takes a few, ADI says proving takes about 75
 /** Tries again when it fails. Throws the last error. */
 export async function patient(work, tries) {
@@ -16,12 +17,16 @@ const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
 const hex = (n) => "0x" + n.toString(16);
 const time = (block) => Number(block.timestamp) * 1000;
 
-function stateOf(list) {
+function stateOf(list, now) {
   if (list.some((d) => d.result === "stuck")) return "stuck";
   const done = list.filter((d) => d.result !== "waiting");
   if (!done.length) return "quiet";
   if (done[0].result === "failed") return "failing";
-  return done.slice(0, 3).some((d) => d.result === "failed") ? "mixed" : "working";
+  if (done.slice(0, 3).some((d) => d.result === "failed")) return "mixed";
+  // People who pick their own gas get through while ADI's page still sends too little. So a failure only
+  // counts as solved when that much gas worked again, or when nothing failed for a few days.
+  const open = done.some((d, i) => d.result === "failed" && now - Date.parse(d.at) < LATELY * 60_000 && !done.slice(0, i).some((x) => x.gas <= d.gas));
+  return open ? "mixed" : "working";
 }
 
 export async function bridgeNow(net = watch, now = Date.now()) {
@@ -52,7 +57,7 @@ export async function bridgeNow(net = watch, now = Date.now()) {
   const minutes = Math.floor((now - time(proven)) / 60_000);
   return {
     checked: new Date(now).toISOString(), days: DAYS,
-    deposits: { state: stateOf(list), inARow: change < 0 ? done.length : change, lastWorked: done.find((d) => d.result === "worked")?.at ?? null, list },
+    deposits: { state: stateOf(list, now), inARow: change < 0 ? done.length : change, lastWorked: done.find((d) => d.result === "worked")?.at ?? null, list },
     withdrawals: { state: minutes > LATE ? "late" : "working", minutes },
   };
 }

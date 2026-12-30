@@ -8,7 +8,7 @@ function build() {
   const server = new McpServer({ name: "ship-or-wait", version: "1.1.0" }, { instructions: "check_payment tells you if a payment on ADI Chain is real and final. Only release goods or money when the answer is ship. where_is_my_adi follows money over ADI's bridge. Both only read. Never ask a person for a seed phrase or a private key." });
   server.registerTool("check_payment", {
     title: "Did I really get paid?",
-    description: "Checks one ADI Chain payment: did it go through, did the right address get at least that much, and is it final on Ethereum. Give it the address and the amount, or it can't say ship. Answers: ship, wait, no, final_but_unchecked, unknown.",
+    description: "Checks one ADI Chain payment: did it go through, did the right address get at least that much, and is it final on Ethereum. Give it the address and the amount, or it can't say ship. It also says who paid and when, so check that against the order. Answers: ship, wait, no, final_but_unchecked, unknown.",
     inputSchema: {
       tx: z.string().max(80).describe("Transaction hash, 0x and 64 characters"),
       to: z.string().max(60).optional().describe("The address that should have been paid"),
@@ -18,7 +18,7 @@ function build() {
     },
     outputSchema: {
       answer: z.enum(["ship", "wait", "no", "final_but_unchecked", "unknown"]), why: z.string(), network: z.string(), tx: z.string(),
-      stage: z.string().optional(), received: z.string().optional(), blocksLeft: z.number().optional(), explorer: z.string().optional(),
+      stage: z.string().optional(), received: z.string().optional(), from: z.array(z.string()).optional().describe("The wallets the money came from"), at: z.string().optional().describe("When it got into a block"), blocksLeft: z.number().optional(), explorer: z.string().optional(),
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async (args) => {

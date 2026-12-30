@@ -85,3 +85,59 @@ test("a folder that isn't there is an error, not a clean bill of health", () => 
   const r = spawnSync(process.execPath, [BIN.pathname.replace(/^\/([A-Z]:)/i, "$1").replace(/%20/g, " "), "no-such-folder"], { encoding: "utf8" });
   assert.equal(r.status, 2);
 });
+
+test("a key pasted straight into the place that uses it", () => {
+  const one = (file, text) => assert.deepEqual(rules({ [file]: text }), [`key-in-code:${file}:1`], text);
+  one("hardhat.config.ts", `networks: { adi: { accounts: ["${KEY}"] } }`);
+  one("a.js", `const w = new Wallet("${KEY}", provider);`);
+  one("b.js", `const w = new ethers.Wallet('${KEY.slice(2)}');`);
+  one("c.ts", `const account = privateKeyToAccount("${KEY}");`);
+  one("d.ts", `const privateKey: string = "${KEY}";`);
+  one("e.ts", `const privateKey = process.env.KEY ?? "${KEY}";`);
+  one("Deploy.s.sol", `vm.startBroadcast(${KEY});`);
+  assert.deepEqual(rules({ "hardhat.config.ts": `accounts: [\n  process.env.A,\n  "${KEY}",\n]` }), ["key-in-code:hardhat.config.ts:3"], "on its own line");
+});
+
+test("a key in a README is just as public", () => {
+  assert.deepEqual(rules({ "README.md": `# Deploy\ncast send --private-key ${KEY}` }), ["key-in-code:README.md:2"]);
+  assert.deepEqual(rules({ "README.md": "Use https://rpc.testnet.adifoundation.ai and gasLimit: 100000 on 36900" }), [], "only keys, a README can talk about old things");
+});
+
+test("seed phrases", () => {
+  const words = "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic";
+  assert.deepEqual(rules({ ".env": `MNEMONIC="${words}"` }), ["env-not-ignored:.env:"]);
+  assert.deepEqual(rules({ ".env": `SEED_PHRASE=${words}` }), ["env-not-ignored:.env:"]);
+  assert.deepEqual(rules({ "a.ts": `accounts: { mnemonic: "${words}" }` }), ["key-in-code:a.ts:1"]);
+  assert.deepEqual(rules({ "a.ts": `const w = Wallet.fromPhrase("${words}")` }), ["key-in-code:a.ts:1"]);
+  assert.deepEqual(rules({ "a.ts": 'mnemonic: "test test test test test test test test test test test junk"' }), [], "Hardhat's own phrase is public");
+  assert.deepEqual(rules({ ".env": 'MNEMONIC="your twelve words go here"' }), [], "not a phrase");
+});
+
+test("things that look like keys and aren't", () => {
+  for (const ok of [`const accounts = await rpc.send("eth_accounts");\nconst tx = "${KEY}";`, `accounts: [process.env.KEY],\n topics: ["${KEY}"]`, `new Wallet(process.env.KEY); check("${KEY}")`, `getAccount({ hash: "${KEY}" })`, `new Wallet("${KEY}${"ab".repeat(8)}")`])
+    assert.deepEqual(rules({ "a.js": ok }), [], ok);
+  assert.deepEqual(rules({ "hardhat.config.ts": 'accounts: ["0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6"]' }), [], "the tenth public Hardhat key");
+});
+
+test("an old value hiding behind a default in a compose file", () => {
+  assert.deepEqual(rules({ "docker-compose.yml": "  - RPC=${RPC:-rpc.testnet.adifoundation.ai}" }), ["retired:docker-compose.yml:1"]);
+  assert.deepEqual(rules({ "a.js": 'const u = "my-rpc.testnet.adifoundation.ai";' }), [], "another name");
+});
+
+test("the supplier ADI's main node still uses isn't old", () => {
+  assert.deepEqual(rules({ ".env.example": "BYTECODE_SUPPLIER=0x6e369e616dd5a5cb0cd410f541c784033de89042" }), []);
+});
+
+test("a raffle on ADI with block.prevrandao always has the same winner", () => {
+  const sol = "uint winner = uint(keccak256(abi.encode(block.prevrandao))) % players.length;";
+  assert.deepEqual(rules({ "Raffle.sol": sol, "a.js": "const id = 36900;" }), ["not-random:Raffle.sol:1"]);
+  assert.deepEqual(rules({ "Raffle.sol": "uint x = block.difficulty;", "a.js": "const id = 36900;" }), ["not-random:Raffle.sol:1"]);
+  assert.deepEqual(rules({ "Raffle.sol": sol }), [], "not an ADI project");
+});
+
+test("a bridge deposit with the gas limit that stopped working", () => {
+  const adi = "const id = 36900;\n";
+  assert.deepEqual(rules({ "a.js": adi + "bridge({ l2GasLimit: 300_000n })" }), ["bridge-gas:a.js:2"]);
+  assert.deepEqual(rules({ "a.js": adi + "const l2GasLimit = 300000;" }), ["bridge-gas:a.js:2"]);
+  assert.deepEqual(rules({ "a.js": adi + "bridge({ l2GasLimit: 1_000_000n })" }), []);
+});

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { checkPayment } from "../lib/check.mjs";
+import { call, checkPayment } from "../lib/check.mjs";
 import handler from "../api/mcp.js";
 
 const TX = "0x" + "a".repeat(64), me = "0x" + "11".repeat(20), them = "0x" + "22".repeat(20), USDC = "0x9cb8142aEBBcdc60AF7c97Af897A67A8f3CA71C2";
@@ -15,7 +15,7 @@ const chain = ({ stage = "executed", status = "0x1", logs = [move(them, me, 5_00
     if (broken) throw new Error("down");
     const here = network === on;
     return { eth_getTransactionByHash: here ? { hash: TX, from: them, to, value, blockNumber: block } : null, eth_getTransactionReceipt: { status, logs, to },
-      zks_getTransactionFinality: { stage }, zks_getFinalityStatus: { lastExecutedBlock: 60 }, eth_call: word(6) }[method];
+      zks_getTransactionFinality: { stage }, zks_getFinalityStatus: { lastExecutedBlock: 60 }, eth_getBlockByNumber: { timestamp: "0x6a42b100" }, eth_call: word(6) }[method];
   },
 });
 const ask = (args, c) => checkPayment({ tx: TX, ...args }, chain(c));
@@ -45,8 +45,9 @@ test("it never says ship when it didn't check the money", async () => {
   assert.equal((await ask({})).answer, "final_but_unchecked");
   assert.equal((await ask({ to: me })).answer, "final_but_unchecked");
   assert.equal((await ask({ to: me, amount: "5" }, { broken: true })).answer, "unknown");
-  const lost = await checkPayment({ tx: TX }, (n) => ({ send: async () => { if (n === "testnet") throw new Error("down"); return null; } }));
-  assert.equal(lost.answer, "no", "mainnet answered, so it isn't there");
+  const lost = await checkPayment({ tx: TX }, () => ({ send: async () => null }));
+  assert.equal(lost.answer, "unknown", "a node that's behind hasn't seen it either, so that's not a no");
+  assert.doesNotMatch(lost.why, /never/);
   for (const bad of [{ tx: "0x12" }, { tx: TX, to: "me" }, { tx: TX, to: me, amount: "-5" }, { tx: TX, to: me, amount: "0" }, { tx: TX, to: me, amount: "5.0000001" }]) assert.equal((await checkPayment(bad, chain())).answer, "unknown", JSON.stringify(bad));
 });
 
@@ -70,5 +71,21 @@ test("another AI can connect to it and use it", async () => {
   await client.close();
   assert.equal((await fetch(url)).status, 405);
   assert.equal((await fetch(url, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: "{oops" })).status, 400);
+  server.close();
+});
+
+test("it says who paid and when, so nobody can show you somebody else's payment", async () => {
+  const r = await ask({ to: me, amount: "5" });
+  assert.deepEqual([r.from, r.at], [[them], new Date(0x6a42b100 * 1000).toISOString()]);
+  assert.match(r.why, /for one order only/);
+  assert.doesNotMatch(r.why, /nobody can take it back/, "executed isn't the last word on Ethereum, finalized is");
+  const other = "0x" + "33".repeat(20);
+  assert.deepEqual((await ask({ to: me, amount: "5" }, { logs: [move(other, me, 5_000_000)] })).from, [other], "the wallet the money came from, not the one that sent the transaction");
+});
+
+test("an answer without a result is a broken node, not an empty one", async () => {
+  const server = createServer((q, s) => s.end('{"jsonrpc":"2.0","id":1}')).listen(0);
+  await new Promise((r) => server.once("listening", r));
+  await assert.rejects(call(`http://127.0.0.1:${server.address().port}`, "eth_getTransactionByHash", [TX]), /half an answer/);
   server.close();
 });

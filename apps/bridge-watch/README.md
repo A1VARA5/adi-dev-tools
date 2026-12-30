@@ -4,13 +4,15 @@ Is ADI's bridge working right now? https://adi-bridge-watch.vercel.app
 
 I moved some ADI over and the bridge said failed. The ADI was in my wallet the whole time, so I went looking for what happened. Since 3 December 2026 a deposit takes about 381,600 gas and ADI's bridge page gives it 300,000. I went through every ADI deposit from September to 29 December. The 96 before that day were fine. The 31 that got 300,000 after it all say failed. 24 times the ADI still got to the right wallet, and 7 times it was meant for somebody else and went to the sender instead. [I told ADI](https://github.com/ADI-Foundation-Labs/ADI-Network-Documentation/issues/29).
 
+Later I found a second thing. 7 of those 31 also brought a tiny bit too little ADI, the worst one was short by 0.000007. Ethereum used to refuse a deposit like that and since 3 December it lets it through, so then it fails on ADI. So if you build your own bridge page, give it 1,000,000 gas and also at least 10 percent more than the fee, one of the two isn't enough.
+
 ## How it knows
 
 It doesn't ping a website. It takes the deposits people really made on Ethereum in the last 14 days and looks what happened to each one on ADI Chain. For the way back it looks when ADI last proved something to Ethereum.
 
 - Failing: the newest deposit failed.
-- Not always: the newest worked, but one of the two before it failed.
-- Working: the last three worked, or all there are.
+- Not always: the newest worked, but one of the two before it failed. Or something failed in the last 3 days and nobody got through with that little gas since. People who pick their own gas always get through, so that alone doesn't mean ADI's page is fixed.
+- Working: the last three worked, or all there are, and nothing is open from the last 3 days.
 - Can't tell: nobody used it in 14 days. That's not the same as working.
 
 The answer is also at `https://ship-or-wait.vercel.app/bridge` if you want it in your own app.

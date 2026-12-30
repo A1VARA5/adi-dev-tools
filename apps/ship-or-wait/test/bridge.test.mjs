@@ -34,7 +34,7 @@ test("every new deposit failing is failing, with the count and when it last work
 });
 test("one that worked in the middle of failures doesn't make it fine", async () => {
   assert.equal((await ask([good, bad, bad])).deposits.state, "mixed");
-  assert.equal((await ask([good, good, good, bad])).deposits.state, "working");
+  assert.equal((await ask([good, good, good, { ...bad, min: 5 * 1440 }])).deposits.state, "working", "nothing failed for days");
 });
 test("working", async () => {
   const r = await ask([good, good]);
@@ -63,4 +63,10 @@ test("a node that hangs gets asked again, and gives up with an error", async () 
   n = 0;
   await assert.rejects(patient(async () => { n++; throw new Error("down"); }, 5), /down/);
   assert.equal(n, 5);
+});
+test("people who picked their own gas don't prove that ADI's page is fixed", async () => {
+  const today = { ...bad, min: 600 };
+  assert.equal((await ask([good, good, good, today])).deposits.state, "mixed", "1,000,000 works, 300,000 failed today");
+  assert.equal((await ask([good, good, { ok: true, gas: 300000, used: 250000 }, today])).deposits.state, "working", "300,000 works again");
+  assert.equal((await ask([good, good, good, { ...bad, gas: 1000000, min: 600 }])).deposits.state, "working", "the same gas works since then");
 });
