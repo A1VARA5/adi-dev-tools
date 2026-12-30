@@ -10,7 +10,6 @@
     "deploy:mainnet": "node deploy.mjs mainnet"
   },
   "dependencies": {
-    "dotenv": "^16.0.0",
     "ethers": "^6.0.0"
   },
   "devDependencies": {

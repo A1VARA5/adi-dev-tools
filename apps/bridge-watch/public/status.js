@@ -10,7 +10,7 @@ const SAY = {
     ? ["Only to your own wallet.", "It'll say failed, but your ADI gets there. Don't use it to pay somebody else right now, it ends up in your wallet and they get nothing. And if you use a smart contract wallet like Safe, wait until this says yes."]
     : ["No.", d.inARow === 1 ? "The last deposit failed." : `The last ${d.inARow} deposits failed.`]),
   stuck: () => ["No.", "Somebody sent ADI over more than 30 minutes ago and it's still not there. I'd wait."],
-  mixed: () => ["Sometimes.", "The last one got there fine, but others failed in the last few days."],
+  mixed: () => ["Sometimes.", "The last one got there fine, but some before it failed and I can't tell yet if that's fixed."],
   working: (d) => ["Yes.", d.inARow === 1 ? "The last one got there fine." : `The last ${d.inARow} got there fine.`],
   quiet: (d, days) => ["No idea.", `Nobody has used it in the last ${days} days.`],
 };

@@ -16,12 +16,14 @@ const { Wallet, Interface, id } = createRequire(new URL("../packages/sdk/package
 const results = [];
 // One question at a time for each network, ADI blocks you for a while if you ask too much at once.
 const queue = new Map();
+const down = new Map(); // a network that didn't answer three times won't answer the next forty questions either
 const call = (net, method, params = []) => {
   const mine = (queue.get(net.rpcUrl) ?? Promise.resolve()).then(() => ask(net, method, params));
   queue.set(net.rpcUrl, mine.catch(() => {}));
   return mine;
 };
 const ask = async (net, method, params) => {
+  if (down.has(net.rpcUrl)) throw new Offline(down.get(net.rpcUrl));
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(net.rpcUrl, {
@@ -31,9 +33,11 @@ const ask = async (net, method, params) => {
       if (r.status === 429 || r.status >= 500) throw new Error("http " + r.status);
       const j = await r.json();
       if (!("result" in j) && !j.error) throw new Error("half an answer");
+      // "No such method" and "it reverted" are answers. Everything else, like a rate limit, means nobody checked.
+      if (j.error && ![-32601, 3].includes(j.error.code)) throw new Error(j.error.message);
       return j;
     } catch (e) {
-      if (i === 2) throw new Offline(`${method}: ${e.message}`);
+      if (i === 2) { down.set(net.rpcUrl, `${method}: ${e.message}`); throw new Offline(down.get(net.rpcUrl)); }
       await new Promise((ok) => setTimeout(ok, 1000 * (i + 1)));
     }
   }
@@ -110,7 +114,11 @@ const hosts = new Map();
 for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+\.(?:adifoundation\.ai|adi\.foundation))/g)) hosts.set(m[1], (hosts.get(m[1]) ?? new Set()).add(f));
 for (const [h, where] of hosts) jobs.push(fact(`link: ${h} exists`, async () => {
   const { lookup } = await import("node:dns/promises");
-  try { await lookup(h); return true; } catch (e) { if (e.code === "ENOTFOUND") return `no such address, used in ${[...where].join(", ")}`; throw new Offline(e.message); }
+  try { await lookup(h); return true; } catch (e) {
+    try { await lookup("github.com"); } catch { throw new Offline("no internet here"); }
+    if (e.code === "ENOTFOUND") return `no such address, used in ${[...where].join(", ")}`;
+    throw new Offline(e.message);
+  }
 }));
 
 // ADI moves its docs pages around, and the host still answers when the page is gone.

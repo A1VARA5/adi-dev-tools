@@ -308,6 +308,11 @@ async function connectWallet() {
 // ─── Load proposals ───────────────────────────────────────────────────────────
 async function loadProposals() {
   const container = document.getElementById("proposalsContainer");
+  if (/^0x0+$/.test(CONTRACT_ADDRESS)) {
+    document.getElementById("votingTitle").textContent = "Almost there";
+    container.innerHTML = '<div class="loading">Deploy your contract, then paste its address into CONTRACT_ADDRESS in this file.</div>';
+    return;
+  }
   container.innerHTML = '<div class="loading"><span class="spinner"></span>Loading proposals...</div>';
 
   try {

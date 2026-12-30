@@ -7,12 +7,18 @@
  *   npm run deploy                     # Counter.sol on testnet
  *   npm run deploy Voting              # Voting.sol on testnet
  *   npm run deploy:mainnet Voting      # Voting.sol on mainnet, costs real ADI
- *   node deploy.mjs Voting --plan      # only says what it would do
+ *   npm run deploy Voting plan         # only says what it would do
  */
 
 import { readFileSync } from "fs";
 
-const words = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+try { process.loadEnvFile(); } catch (e) { if (e.code !== "ENOENT") throw e; }
+
+const WAIT = 120_000; // how long to look for the transaction
+const asked = process.argv.slice(2);
+// npm keeps --plan for itself and only leaves a variable behind.
+const PLAN = asked.includes("plan") || asked.includes("--plan") || Boolean(process.env.npm_config_plan);
+const words = asked.filter((a) => a !== "plan" && !a.startsWith("--"));
 const NETWORK = words.find((w) => w === "mainnet" || w === "testnet") ?? (process.env.NETWORK || "testnet");
 const CONTRACT_NAME = words.find((w) => w !== "mainnet" && w !== "testnet") ?? (process.env.CONTRACT || "Counter");
 const CHAIN_ID = { testnet: 99999, mainnet: 36900 }[NETWORK];
@@ -20,14 +26,12 @@ if (!CHAIN_ID) {
   console.error(`\n  Error: I don't know the network "${NETWORK}". It's testnet or mainnet.\n`);
   process.exit(1);
 }
-if (process.argv.includes("--plan")) {
+if (PLAN) {
   console.log(JSON.stringify({ contract: CONTRACT_NAME, network: NETWORK, chainId: CHAIN_ID }));
   process.exit(0);
 }
 
 const { ethers } = await import("ethers");
-const { config } = await import("dotenv");
-config({ quiet: true });
 
 const RPC_URLS = {
   testnet: "https://rpc.ab.testnet.adifoundation.ai",
@@ -40,7 +44,7 @@ const EXPLORER_URLS = {
 };
 
 const PRIVATE_KEY_ENV = NETWORK === "mainnet" ? "MAINNET_PRIVATE_KEY" : "TESTNET_PRIVATE_KEY";
-const rawKey = process.env[PRIVATE_KEY_ENV];
+const rawKey = process.env[PRIVATE_KEY_ENV]?.trim();
 
 if (!/^(0x)?[0-9a-fA-F]{64}$/.test(rawKey ?? "")) {
   console.error(`\n  Error: put a real private key into ${PRIVATE_KEY_ENV} in .env. Use a new wallet, not the one with your money.\n`);
@@ -91,20 +95,38 @@ if (constructorArgs.length > 0) {
 }
 
 const factory = new ethers.ContractFactory(artifact.abi, artifact.bytecode, wallet);
-const contract = await factory.deploy(...constructorArgs);
-const tx = contract.deploymentTransaction();
-console.log(`  Tx hash: ${tx?.hash}`);
+const request = await wallet.populateTransaction({ ...(await factory.getDeployTransaction(...constructorArgs)), type: 2, maxPriorityFeePerGas: 0n });
+request.gasLimit = (BigInt(request.gasLimit) * 120n) / 100n; // some room, or it can run out on the way
+const signed = await wallet.signTransaction(request);
+const { hash, nonce } = ethers.Transaction.from(signed);
+const address = ethers.getCreateAddress({ from: wallet.address, nonce });
+// The hash is known before anything gets sent, so you can always look it up.
+console.log(`  Tx hash: ${hash}`);
 
+let problem = "";
 try {
-  const receipt = await tx.wait(1, 120_000);
-  if (!receipt) throw new Error("no answer");
+  await provider.send("eth_sendRawTransaction", [signed]);
 } catch (e) {
-  if (e.code === "CALL_EXCEPTION") console.error("\n  It's in a block, but it failed. Nothing got deployed.");
+  problem = e.shortMessage ?? e.message; // the node can still have it, so look before you say it failed
+}
+let receipt = null;
+for (const end = Date.now() + WAIT; !receipt && Date.now() < end; ) {
+  await new Promise((r) => setTimeout(r, 1_000));
+  try {
+    receipt = await provider.send("eth_getTransactionReceipt", [hash]);
+  } catch (e) {
+    problem = e.shortMessage ?? e.message;
+  }
+}
+if (receipt?.status !== "0x1") {
+  if (receipt) console.error("\n  It's in a block, but it failed. Nothing got deployed.");
   else console.error("\n  I don't know if it worked. Don't deploy again yet, look it up first:");
-  console.error(`  ${EXPLORER_URLS[NETWORK]}/tx/${tx.hash}\n`);
+  console.error(`  ${EXPLORER_URLS[NETWORK]}/tx/${hash}`);
+  if (!receipt && problem) console.error(`  The last thing the node said: ${problem}`);
+  console.error("");
   process.exit(1);
 }
-const address = await contract.getAddress();
 
 console.log(`\n  ✔ ${CONTRACT_NAME} deployed to: ${address}`);
 console.log(`  Explorer: ${EXPLORER_URLS[NETWORK]}/address/${address}\n`);
+process.exit(0);

@@ -82,6 +82,7 @@ contract DAO {
     error VotingStillOpen();
     error InsufficientTreasury();
     error BadPercent();
+    error NoRecipient();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert Unauthorized();
@@ -143,6 +144,7 @@ contract DAO {
         address payable recipient,
         uint256 value
     ) external onlyMember returns (uint256 id) {
+        if (value > 0 && recipient == address(0)) revert NoRecipient();
         if (value > 0 && value > address(this).balance) revert InsufficientTreasury();
 
         id = ++_proposalCounter;

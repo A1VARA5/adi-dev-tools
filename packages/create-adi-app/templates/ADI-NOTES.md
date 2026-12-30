@@ -18,7 +18,7 @@ A timeout means you don't know, it doesn't mean it failed. Look up the hash on t
 
 Always check which chain the wallet is on. The wallet can say no to switching and stay on Ethereum, and then your button spends real ETH. The pages in this project check it for you, so keep that line when you change them.
 
-Let your library estimate the gas every time and add about 20% on top. A number that works on Ethereum can be too low here, because the gas also pays for the data.
+Let your library estimate the gas every time and add about 20% on top. The deploy script in the Hardhat starter does that, the pages leave it to the library. A number that works on Ethereum can be too low here, because the gas also pays for the data.
 
 ## When you wait for money
 

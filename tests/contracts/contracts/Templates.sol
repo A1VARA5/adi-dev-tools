@@ -11,3 +11,9 @@ import "@adi-devtools/contracts/src/ADIPaymaster.sol";
 contract MyPoll is ADIVoting {
     constructor(string memory title, string[] memory options) ADIVoting(title, options) {}
 }
+
+/// Only what the paymaster test needs.
+contract FakeEntryPoint {
+    mapping(address => uint256) public deposits;
+    function depositTo(address who) external payable { deposits[who] += msg.value; }
+}

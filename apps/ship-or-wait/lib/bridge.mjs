@@ -2,7 +2,7 @@
 import { adi, ask, live, DIAMOND, NEW_DEPOSIT, ROUTER } from "./where.mjs";
 
 const PIECE = 10_000, PIECES = 10, DAYS = 14; // most blocks a public node gives at once. 100,000 blocks are about 14 days
-const LATELY = 3 * 24 * 60; // minutes. ADI gets about one deposit a day
+const LATELY = 3 * 24 * 60; // minutes
 const STUCK = 30, LATE = 180; // minutes. A deposit takes a few, ADI says proving takes about 75
 /** Tries again when it fails. Throws the last error. */
 export async function patient(work, tries) {
@@ -22,10 +22,10 @@ function stateOf(list, now) {
   const done = list.filter((d) => d.result !== "waiting");
   if (!done.length) return "quiet";
   if (done[0].result === "failed") return "failing";
-  if (done.slice(0, 3).some((d) => d.result === "failed")) return "mixed";
+  if (done.slice(0, 3).some((d) => d.result === "failed" && now - Date.parse(d.at) < LATELY * 60_000)) return "mixed";
   // People who pick their own gas get through while ADI's page still sends too little. So a failure only
-  // counts as solved when that much gas worked again, or when nothing failed for a few days.
-  const open = done.some((d, i) => d.result === "failed" && now - Date.parse(d.at) < LATELY * 60_000 && !done.slice(0, i).some((x) => x.gas <= d.gas));
+  // counts as solved when that much gas worked again, or when it drops off the list after 14 days.
+  const open = done.some((d, i) => d.result === "failed" && !done.slice(0, i).some((x) => x.result === "worked" && x.gas <= d.gas));
   return open ? "mixed" : "working";
 }
 

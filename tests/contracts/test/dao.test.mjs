@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Wallet, parseEther } from "ethers";
+import { Wallet, ZeroAddress, parseEther } from "ethers";
 import { chain, deploy, example, refused, send } from "../chain.mjs";
 
 const DAY = 86_400, TEN = parseEther("10");
@@ -62,4 +62,10 @@ test("enough yes and it pays, once", async () => {
 test("a DAO where nobody has to say yes can't be made", async () => {
   await assert.rejects(dao(2, 0));
   await assert.rejects(dao(2, 101));
+});
+
+test("a payment to nobody is refused, not marked as paid", async () => {
+  const { d, others } = await dao(3);
+  assert.equal(await refused(d, others[0], "propose", "x", ZeroAddress, 1), "NoRecipient");
+  assert.equal(await refused(d, others[0], "propose", "just a decision", ZeroAddress, 0), "");
 });

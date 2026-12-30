@@ -141,7 +141,7 @@ forge script script/NFT.s.sol \
 
 ## simple-dao
 
-> On-chain DAO: join with a membership fee, create proposals, vote FOR/AGAINST, finalize, execute treasury releases.
+> On-chain DAO: the owner adds members, they create proposals, vote FOR/AGAINST, finalize, execute treasury releases.
 
 **Stack**: Foundry + single-file HTML frontend
 
@@ -360,7 +360,7 @@ Best reference for: ERC-721 on ADI Chain, NFT gallery frontend, payable mint.
 
 **Stack**: Foundry + single-file HTML frontend
 
-On-chain DAO: join with a membership fee, create proposals, vote FOR/AGAINST, finalize results, execute treasury releases.
+On-chain DAO: the owner adds members, they create proposals, vote FOR/AGAINST, finalize results, execute treasury releases.
 
 ```
 examples/simple-dao/

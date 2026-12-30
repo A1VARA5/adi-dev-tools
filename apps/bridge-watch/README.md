@@ -11,8 +11,8 @@ Later I found a second thing. 7 of those 31 also brought a tiny bit too little A
 It doesn't ping a website. It takes the deposits people really made on Ethereum in the last 14 days and looks what happened to each one on ADI Chain. For the way back it looks when ADI last proved something to Ethereum.
 
 - Failing: the newest deposit failed.
-- Not always: the newest worked, but one of the two before it failed. Or something failed in the last 3 days and nobody got through with that little gas since. People who pick their own gas always get through, so that alone doesn't mean ADI's page is fixed.
-- Working: the last three worked, or all there are, and nothing is open from the last 3 days.
+- Not always: the newest worked, but one of the two before it failed in the last 3 days. Or something failed in the last 14 days and nobody got through with that little gas since. People who pick their own gas always get through, so that alone doesn't mean ADI's page is fixed.
+- Working: the newest one worked, and nothing like that is open.
 - Can't tell: nobody used it in 14 days. That's not the same as working.
 
 The answer is also at `https://ship-or-wait.vercel.app/bridge` if you want it in your own app.

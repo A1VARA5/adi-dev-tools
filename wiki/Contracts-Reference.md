@@ -39,8 +39,8 @@ constructor(string memory _name, string[] memory _proposalNames)
 
 function vote(uint256 proposalIndex) external
 function closeVoting() external onlyOwner
-function winningProposal() external view returns (uint256 winningIndex)
-function getProposals() external view returns (Proposal[] memory)
+function winningProposal() external view returns (uint256 winnerIndex, string memory description, uint256 voteCount)
+function proposalCount() external view returns (uint256)
 ```
 
 Single-vote-per-wallet enforced. Owner can close voting at any time. Winner is the proposal with the most votes.
@@ -58,26 +58,26 @@ function burn(uint256 amount) external
 
 ### ADINFT.sol
 
-ERC-721 with URI storage, price-gated public mint, owner controls.
+ERC-721 with a base URI, a price and a max supply.
 
 ```solidity
-constructor(string memory name, string memory symbol, uint256 _mintPrice, uint256 _maxSupply)
+constructor(string memory name, string memory symbol, string memory baseTokenURI, uint256 maxSupply, uint256 mintPrice)
 
-function mint(string memory tokenURI) external payable
+function mint() external payable
+function mintTo(address to, uint256 quantity) external onlyOwner
 function setMintPrice(uint256 newPrice) external onlyOwner
 function withdraw() external onlyOwner
 ```
 
 ### ADIFaucet.sol
 
-Testnet ADI faucet with wallet-level cooldown.
+Testnet ADI faucet with a cooldown for each wallet. To fill it, send ADI to its address.
 
 ```solidity
-constructor(uint256 _claimAmount, uint256 _cooldown)
+constructor(uint256 dripAmount, uint256 cooldown)
 
-function claim() external
-function deposit() external payable
-function setClaimAmount(uint256 _amount) external onlyOwner
+function drip() external
+function withdraw() external onlyOwner
 ```
 
 ### ADIPaymaster.sol

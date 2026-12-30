@@ -151,5 +151,9 @@ contract ADIPaymaster {
 
     // ─── Receive ──────────────────────────────────────────────────────────────
 
-    receive() external payable {}
+    /// @notice ADI sent straight here goes into the deposit too, or nobody could get it out again.
+    receive() external payable {
+        entryPoint.depositTo{value: msg.value}(address(this));
+        emit Deposited(msg.sender, msg.value);
+    }
 }

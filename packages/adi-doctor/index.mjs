@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
 
@@ -32,25 +33,37 @@ const PUBLIC_KEYS = [
   "de9be858da4a475276426320d5e9262ecfc3ba460bfac56360bfa6c4c28b4ee0",
   "df57089febbacf7ba0bc227dafbffa9fc08a93fdc68e1e42411a14efcf23656e",
 ];
-const KEY_NAME = "(?:private[-_ ]?key|secret[-_ ]?key|deployer[-_ ]?key|relayer[-_ ]?key|agent[-_ ]?key|owner[-_ ]?key|wallet[-_ ]?key|\\bPK)";
+const KEY_NAME = "(?:(?:private|secret|deployer|relayer|agent|owner|wallet)[-_ ]?key|(?:\\b|_)PK(?=\\b|_|\\d))(?!\\w*hash)\\w*";
 const LONG_HEX = /(?<![0-9a-z])(?:0x)?([0-9a-f]{64})(?![0-9a-z])/gi;
 // A transaction hash looks exactly like a key, so what stands in front of it decides.
 const BEFORE_KEY = [
-  new RegExp(`${KEY_NAME}["'\`]?\\s*(?::\\s*\\w+\\s*(?==))?(?:[:=]\\s*|\\s)(?:[^;,"'\`\\n]*(?:\\?\\?|\\|\\|)\\s*)?["'\`]?$`, "i"),
-  /\baccounts["']?\s*:\s*\[[^\]]*$/i,
-  /(?:\bWallet|\bSigningKey|privateKeyTo(?:Account|Address)|startBroadcast|rememberKey)\(\s*["'`]?$/,
+  // privateKey = "0x..", --private-key 0x.., KEY: string = env ?? "0x..", a ? b : "0x..", | Private key | `0x..` |
+  new RegExp(`${KEY_NAME}["'\`*]*\\s*(?::\\s*\\w+\\s*(?==))?(?:(?:\\|\\||\\?\\?)?[:=|]\\**\\s*|\\s)(?:[^;,"'\`\\n]*(?:\\?\\?|\\|\\||\\?[^;,"'\`\\n:]*:)\\s*)?(?:uint256\\()?["'\`]?$`, "i"),
+  new RegExp(`envOr\\(\\s*["']${KEY_NAME}["']\\s*,\\s*(?:uint256\\()?$`, "i"),
+  /\b(?:accounts|private_?keys)["']?\s*[:=]\s*\[[^\]{]*$/i,
+  /(?:\bWallet|\bSigningKey|privateKeyTo(?:Account|Address)|startBroadcast|rememberKey|from_key|\bvm\.addr)\(\s*(?:uint256\()?["'`]?$/,
 ];
+/** 000..., 1111..., 0123456789abcdef0123... are made up. */
+const isKey = (hex) => !PUBLIC_KEYS.includes(hex.toLowerCase()) && !/^(.{1,16})\1+$/.test(hex);
+const WORD = new Map(readFileSync(new URL("words.txt", import.meta.url), "utf8").trim().split(/\r?\n/).map((w, i) => [w, i]));
 const WORDS = "([a-z]{3,8}(?: [a-z]{3,8}){11,23})(?![a-z ])";
-const PHRASE = new RegExp(`(?:mnemonic|phrase|\\bseed)\\w*["']?\\s*(?::\\s*\\w+\\s*)?[:=(]\\s*["'\`]${WORDS}`, "gi");
+const PHRASE = new RegExp(`(?:mnemonic|phrase|\\bseed)\\w*["'\`*]*\\s*(?::\\s*\\w+\\s*(?==))?[:=(|]\\**\\s*["'\`]?${WORDS}`, "gi");
 const ENV_PHRASE = new RegExp(`^\\s*(?:export\\s+)?\\w*(?:MNEMONIC|SEED|PHRASE)\\w*\\s*=\\s*["']?${WORDS}`, "i");
-const isPhrase = (words) => words.split(" ").length % 3 === 0 && words.toLowerCase() !== PUBLIC_PHRASE;
+/** The last bits of a real seed phrase are a checksum, so a normal sentence doesn't pass. */
+function isPhrase(text) {
+  const words = text.toLowerCase().split(" "), at = words.map((w) => WORD.get(w));
+  if (words.length % 3 || at.includes(undefined) || new Set(words).size < 4 || words.join(" ") === PUBLIC_PHRASE) return false;
+  const bits = at.map((n) => n.toString(2).padStart(11, "0")).join(""), check = words.length / 3, data = bits.slice(0, -check);
+  const bytes = Buffer.from(data.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  return createHash("sha256").update(bytes).digest()[0].toString(2).padStart(8, "0").startsWith(bits.slice(-check));
+}
 
 /** The line numbers where somebody pasted a private key or a seed phrase. */
 function keyLines(text) {
   const at = new Set(), line = (i) => at.add(text.slice(0, i).split("\n").length);
   for (const m of text.matchAll(LONG_HEX)) {
     const before = text.slice(Math.max(0, m.index - 400), m.index);
-    if (!PUBLIC_KEYS.includes(m[1].toLowerCase()) && BEFORE_KEY.some((b) => b.test(before))) line(m.index);
+    if (isKey(m[1]) && BEFORE_KEY.some((b) => b.test(before))) line(m.index);
   }
   for (const m of text.matchAll(PHRASE)) if (isPhrase(m[1])) line(m.index);
   return [...at].sort((a, b) => a - b);
@@ -83,12 +96,14 @@ function ignoredByHand(root, name) {
   const f = join(root, ".gitignore");
   return existsSync(f) && readFileSync(f, "utf8").split(/\r?\n/).some((l) => [name, `/${name}`, ".env*", "*.env", ".env.*"].includes(l.trim()) && (l.trim() !== ".env.*" || name !== ".env"));
 }
-const hasSecret = (text) => text.split(/\r?\n/).some((l) => {
+const isSecret = (l) => {
   const words = ENV_PHRASE.exec(l);
   if (words && isPhrase(words[1])) return true;
-  const m = /^\s*(?:export\s+)?([A-Z0-9_]*(?:KEY|SECRET|TOKEN|MNEMONIC|PASSWORD|SEED)[A-Z0-9_]*)\s*=\s*["']?([^"'\s#]{12,})/i.exec(l);
-  return m && !/ADDRESS|PUBLIC/i.test(m[1]) && !/^(0x[0-9a-f]{40}|https?:.*|your[-_ ].*|<.*>)$/i.test(m[2]) && !PUBLIC_KEYS.includes(m[2].replace(/^0x/, "").toLowerCase());
-});
+  const m = /^\s*(?:export\s+)?([A-Z0-9_]*(?:KEY|SECRET|TOKEN|MNEMONIC|PASSWORD|SEED|(?:\b|_)PK(?=_|\d|\s*=))[A-Z0-9_]*)\s*=\s*["']?([^"'\s#]{12,})/i.exec(l);
+  return m && !/ADDRESS|PUBLIC/i.test(m[1]) && !/^(0x[0-9a-f]{40}|https?:.*|your[-_ ].*|<.*>)$/i.test(m[2]) && isKey(m[2].replace(/^0x/, ""));
+};
+/** In .env.example everybody writes made up values, so only a real key or phrase counts there. */
+const isRealKey = (l) => isSecret(l) && (ENV_PHRASE.test(l) || /=\s*["']?(?:0x)?[0-9a-f]{64}\b/i.test(l));
 /** Blanks out comments, keeps the line numbers. Links like https:// stay. */
 const noComments = (line) => line.replace(/(^|\s)(\/\/|#(?!\w)).*$/, "$1").replace(/^\s*(\*|\/\*).*$/, "");
 
@@ -109,8 +124,10 @@ export function examine(root) {
       files++;
       const text = readFileSync(f, "utf8");
       envText += text;
-      checkRetired(f, text.split(/\r?\n/));
-      if (/example|sample|template/i.test(name) || !hasSecret(text)) continue;
+      const lines = text.split(/\r?\n/);
+      checkRetired(f, lines);
+      if (/example|sample|template/i.test(name)) { lines.forEach((l, i) => { if (isRealKey(l)) add("key-in-code", f, i + 1); }); continue; }
+      if (!lines.some(isSecret)) continue;
       if (inGit && git(root, "ls-files", "--error-unmatch", "--", f)) add("env-in-git", f);
       else if (inGit ? !git(root, "check-ignore", "-q", "--", f) : !ignoredByHand(root, name)) add("env-not-ignored", f);
       continue;
@@ -143,7 +160,7 @@ export function examine(root) {
       }
       if (/paymasterParams|customData\s*:\s*\{[^}]*paymaster/i.test(l)) add("no-paymaster", f, n);
       if (/\.sol$/i.test(f) && /\bblock\.(prevrandao|difficulty)\b/.test(l)) add("not-random", f, n);
-      const deposit = /l2GasLimit["']?\s*[:=]\s*["']?([\d_]+)/i.exec(l);
+      const deposit = /l2_?Gas_?Limit["']?\s*(?::\s*\w+\s*(?==))?[:=]\s*["']?(?:BigInt\()?["']?(0x[\da-f]+|[\d_]+(?:e\d+)?)n?["')]*\s*(?:[,;}]|$)/i.exec(l);
       if (deposit && Number(deposit[1].replaceAll("_", "")) < 400_000) add("bridge-gas", f, n);
       if (/fromBlock["']?\s*:\s*["']?(0x0|0n?|earliest)\b/i.test(l)) add("too-many-blocks", f, n);
       if (/\bgas(Limit)?["']?\s*:\s*["']?[\d_]{4,}n?\b/.test(l) && !/hardhat\.config|foundry\.toml/.test(f)) add("fixed-gas", f, n);

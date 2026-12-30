@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { parseEther, ZeroHash } from "ethers";
 import { chain, deploy, example, refused, send, template } from "../chain.mjs";
 
@@ -45,6 +46,23 @@ test("paymaster: it pays for nobody until you say who", async () => {
   await send(p, owner, "allowSender", user.address, true);
   assert.equal(await ask(), "");
   assert.equal(await ask(user), "NotEntryPoint");
+});
+
+test("paymaster: ADI sent straight to it goes into its deposit, it doesn't get stuck", async () => {
+  const { people: [owner] } = await chain();
+  const e = await deploy(template("FakeEntryPoint", "contracts/Templates.sol"), owner);
+  const p = await deploy(template("ADIPaymaster"), owner, await e.getAddress());
+  await (await owner.sendTransaction({ to: await p.getAddress(), value: 7 })).wait();
+  assert.equal(await e.deposits(await p.getAddress()), 7n);
+});
+
+test("the wiki only names functions that exist", () => {
+  const wiki = readFileSync(new URL("../../../wiki/Contracts-Reference.md", import.meta.url), "utf8");
+  for (const [, name, text] of wiki.matchAll(/### (ADI\w+)\.sol\r?\n([^]*?)(?=\n###|\n---)/g)) {
+    const abi = template(name).abi, args = (x) => x.inputs.map((i) => i.type).join();
+    const wrote = (list) => list.split(",").filter((s) => s.trim()).map((s) => s.trim().split(/\s+/)[0].replace("payable", "")).join();
+    for (const [, f, list] of text.matchAll(/(?:function (\w+)|constructor)\(([^)]*)\)/g)) assert.ok(abi.some((x) => (f ? x.name === f : x.type === "constructor") && args(x) === wrote(list)), `${name}.${f ?? "constructor"}(${list})`);
+  }
 });
 
 test("token: only the owner prints more, and nobody spends what isn't theirs", async () => {
@@ -95,7 +113,7 @@ for (const [name, get] of Object.entries(NFTS)) {
   });
 }
 
-test("the examples do the same as the templates", async () => {
+test("the starter's voting counts right and stops a second vote", async () => {
   const { people: [owner, a] } = await chain();
   const v = await deploy(example("packages/create-adi-app/templates/hardhat/contracts/Voting.sol", "Voting"), owner, "Lunch", ["Pizza", "Soup"]);
   await send(v, a, "vote", 1);

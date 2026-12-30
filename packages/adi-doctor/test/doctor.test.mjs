@@ -141,3 +141,30 @@ test("a bridge deposit with the gas limit that stopped working", () => {
   assert.deepEqual(rules({ "a.js": adi + "const l2GasLimit = 300000;" }), ["bridge-gas:a.js:2"]);
   assert.deepEqual(rules({ "a.js": adi + "bridge({ l2GasLimit: 1_000_000n })" }), []);
 });
+
+const PHRASE12 = "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic"; // from the public BIP-39 test list
+test("the names people really give their keys", () => {
+  for (const [name, line] of Object.entries({
+    "a.js": `const PRIVATE_KEY_TESTNET = "${KEY}"`, "b.js": `let privateKey1 = '${KEY}'`, "c.js": `const privateKeys = ["${KEY}"]`,
+    "d.js": `const privateKey = process.env.X ? process.env.X : "${KEY}"`, "e.js": `PRIVATE_KEY ||= "${KEY}"`, "f.js": `const DEPLOYER_PK = "${KEY}"`,
+    "g.py": `Account.from_key("${KEY}")`, "h.sol": `uint256 privateKey = uint256(${KEY});`, "i.sol": `address a = vm.addr(${KEY});`,
+    "j.sol": `vm.envOr("PRIVATE_KEY", uint256(${KEY}))`, "k.sol": `vm.startBroadcast(uint256(${KEY}));`,
+    "l.md": `| Private key | \`${KEY}\` |`, "m.md": `**Private key:** ${KEY}`, "n.md": `Seed phrase: ${PHRASE12}`,
+  })) assert.deepEqual(rules({ [name]: line }), [`key-in-code:${name}:1`], line.replace(KEY, "KEY"));
+});
+test("PK in .env, and a real key in .env.example", () => {
+  for (const n of ["PK", "DEPLOYER_PK", "PK_TESTNET"]) assert.deepEqual(rules({ ".env": `${n}=${KEY}` }), ["env-not-ignored:.env:"], n);
+  assert.deepEqual(rules({ ".gitignore": ".env", ".env.example": `RPC=x\nPRIVATE_KEY=${KEY}` }), ["key-in-code:.env.example:2"]);
+  assert.deepEqual(rules({ ".env.example": `MNEMONIC="${PHRASE12}"` }), ["key-in-code:.env.example:1"]);
+  assert.deepEqual(rules({ ".env.example": `PRIVATE_KEY=0x${"0".repeat(64)}\nPK=0x${"0123456789abcdef".repeat(4)}\nAPI_KEY=your_api_key_goes_here` }), [], "made up ones");
+});
+test("no 'move your money' for things that aren't a key", () => {
+  const list = JSON.stringify({ accounts: [{ txHash: KEY }] });
+  for (const [f, text] of Object.entries({ "a.json": list, "b.js": `const privateKeyHash = "${KEY}"`, "c.js": `mnemonic: "${Array(12).fill("word").join(" ")}"`, "d.md": "Seed phrase: write yours down and never show them your twelve words again please", "e.js": `if (privateKey) log(hash, "${KEY}")` }))
+    assert.deepEqual(rules({ [f]: text }), [], f);
+});
+test("bridge gas in every way people write numbers", () => {
+  const adi = 'const rpc = "https://rpc.adifoundation.ai"; ';
+  for (const bad of ["l2GasLimit: 300_000n", "l2GasLimit: BigInt(300000)", "const l2GasLimit: bigint = 300000n;", "const L2_GAS_LIMIT = 300000n;", "l2GasLimit: 3e5,", "l2GasLimit: 0x493e0,"]) assert.deepEqual(rules({ "a.js": adi + bad }), ["bridge-gas:a.js:1"], bad);
+  for (const fine of ["l2GasLimit: 1e6", "l2GasLimit: 0xf4240", "l2GasLimit: 2n * 500_000n", "l2GasLimit: 1_000_000n", "l2GasLimit: limit"]) assert.deepEqual(rules({ "a.js": adi + fine }), [], fine);
+});
