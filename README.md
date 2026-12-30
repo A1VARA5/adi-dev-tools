@@ -14,7 +14,7 @@
 
 Tools for building on [ADI Chain](https://docs.adi.foundation), and for finding out what really happened to your money on it.
 
-SDK, Hardhat plugin, starter app, a project checker, contract templates and nine examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
+SDK, Hardhat plugin, starter app, a project checker, contract templates and ten examples. Not made by the ADI Foundation, and the addresses, links and network facts get checked against the live chain once a day.
 
 **New: [Ship or Wait](https://ship-or-wait.vercel.app)**, an AI agent that tells you if you really got paid on ADI. Use the page, or [give it to your own agent](apps/ship-or-wait).
 
@@ -57,6 +57,7 @@ If this saved you some time, you can send me some ADI for coffee. Send it on ADI
 | Example | Stack | Description |
 |---|---|---|
 | [`examples/pay-without-adi`](examples/pay-without-adi) | Node + HTML | Take a USDC payment from somebody who has no ADI. They sign, you pay the fee |
+| [`examples/postal-vote`](examples/postal-vote) | HTML + JS | A vote where everybody gets a ballot with the postage paid, as a link or a QR code. Voters need no wallet and no ADI, and there's no server |
 | [`examples/ship-when-final`](examples/ship-when-final) | Node | Tells your shop or bot when a payment is final on Ethereum, with signed webhooks. No key needed |
 | [`examples/first-agent`](examples/first-agent) | Node | Check your AI agent's file and register it on ERC-8004. Try it for free before you send |
 | [`examples/counter-dapp`](examples/counter-dapp) | Hardhat + HTML | Simple on-chain counter - increment, set value, read state |

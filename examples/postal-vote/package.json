@@ -1,0 +1,20 @@
+{
+  "name": "postal-vote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A vote on ADI where every ballot comes with its postage paid, so voters need no wallet and no ADI",
+  "type": "module",
+  "scripts": {
+    "demo": "node serve.mjs demo",
+    "start": "node serve.mjs",
+    "build": "node build.mjs",
+    "test": "node --test --test-force-exit test/*.test.mjs"
+  },
+  "devDependencies": {
+    "ethers": "^6.14.0",
+    "hardhat": "^3.1.5",
+    "playwright-core": "^1.66.1",
+    "qrcode-generator": "^2.0.4",
+    "solc": "0.8.24"
+  }
+}
