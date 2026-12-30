@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import solc from "solc";
 
 // Scripts and tests need forge-std, Foundry handles those. Hardhat compiles tests/contracts.
-const files = execFileSync("git", ["ls-files", "*.sol"], { encoding: "utf8" }).trim().split("\n").filter((f) => !/\.(s|t)\.sol$/.test(f) && !f.startsWith("tests/"));
+// Postal Vote imports Semaphore from its own node_modules, so its own tests compile it.
+const files = execFileSync("git", ["ls-files", "*.sol"], { encoding: "utf8" }).trim().split("\n").filter((f) => !/\.(s|t)\.sol$/.test(f) && !f.startsWith("tests/") && !f.startsWith("examples/postal-vote/"));
 let broken = 0;
 for (const f of files) {
   const input = { language: "Solidity", sources: { [f]: { content: readFileSync(f, "utf8") } }, settings: { outputSelection: { "*": { "*": ["evm.bytecode.object"] } } } };

@@ -11,10 +11,16 @@
     "test": "node --test --test-force-exit test/*.test.mjs"
   },
   "devDependencies": {
+    "@semaphore-protocol/contracts": "4.14.5",
+    "@semaphore-protocol/group": "4.14.5",
+    "@semaphore-protocol/identity": "4.14.5",
+    "@semaphore-protocol/proof": "4.14.5",
+    "esbuild": "0.28.2",
     "ethers": "^6.14.0",
     "hardhat": "^3.1.5",
     "playwright-core": "^1.66.1",
     "qrcode-generator": "^2.0.4",
+    "snarkjs": "0.7.6",
     "solc": "0.8.24"
   }
 }

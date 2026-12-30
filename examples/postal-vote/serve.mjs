@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".wasm": "application/wasm" };
 const RULES = JSON.parse(readFileSync(new URL("public/vercel.json", import.meta.url), "utf8")).headers[0].headers;
 const root = fileURLToPath(new URL("public/", import.meta.url));
 
@@ -23,7 +23,7 @@ export async function serve({ demo = false, port = 4880, finalAfter = 20 } = {})
   const play = demo && (await playChain(finalAfter));
   const wallet = play && `window.ethereum={request:async({method:m,params:p=[]})=>{if(m==="eth_requestAccounts")m="eth_accounts";const r=await(await fetch("/rpc",{method:"POST",body:JSON.stringify([{jsonrpc:"2.0",id:1,method:m,params:p}])})).json();if(r[0].error)throw Object.assign(new Error(r[0].error.message),r[0].error);return r[0].result}};`;
   const server = createServer(async (q, s) => {
-    const reply = (type, body, code = 200) => { s.writeHead(code, { "content-type": type, ...Object.fromEntries(RULES.map(({ key, value }) => [key, demo ? value.replace("connect-src", "connect-src 'self'") : value])) }); s.end(body); };
+    const reply = (type, body, code = 200) => { s.writeHead(code, { "content-type": type, ...Object.fromEntries(RULES.map(({ key, value }) => [key, value])) }); s.end(body); };
     try {
       const path = new URL(q.url, "http://x").pathname;
       if (play && path === "/rpc") {

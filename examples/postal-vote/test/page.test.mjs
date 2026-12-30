@@ -12,7 +12,7 @@ after(async () => { await chrome.close(); site.close(); });
 /** `wallet(request, method, params)` can change what the play wallet does. */
 async function open(at = "/", { wallet, context, clock } = {}) {
   const c = context ?? (await chrome.newContext()), p = await c.newPage();
-  p.setDefaultTimeout(8000);
+  p.setDefaultTimeout(15_000);
   if (wallet) await p.addInitScript(`let real;Object.defineProperty(window,"ethereum",{get:()=>real&&{request:(q)=>(${wallet})(real.request,q)},set:(v)=>{real=v}});`);
   if (clock) await p.clock.setFixedTime(clock);
   await p.goto(site.url + at);
@@ -25,18 +25,49 @@ async function make(p, question = "Lunch?", n = 2) {
 }
 const links = async (p) => { await p.waitForSelector(".links"); return (await p.locator(".links code").allInnerTexts()).map((l) => l.slice(site.url.length)); };
 const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("postal-vote") ?? "[]"));
+const enter = async (p) => { await p.click("text=Join the vote"); await p.waitForSelector("text=/You're in|Put your cross/"); };
 const vote = async (p, i) => { await p.locator(".opt").nth(i).click(); await p.click("text=Post my vote"); };
+/** A vote where two people joined, each in their own browser. */
+async function ready(question) {
+  const host = await open(); await make(host, question);
+  const all = await links(host), people = [];
+  for (const l of all) { const p = await open(l); await enter(p); people.push(p); }
+  for (const p of people) { await p.reload(); await p.waitForSelector(".opt"); }
+  return { host, all, people };
+}
 
-test("make a vote, vote with a link, and find both again later", async () => {
+test("make a vote, join, vote, and find everything again later", async () => {
   const host = await open(); await make(host, "Lunch <img src=x onerror=alert(1)>?");
-  const [one] = await links(host), voter = await open(one);
-  await voter.waitForSelector(".opt");
-  assert.equal(await voter.locator("img").count(), 1, "only the stamp, the question stays text");
-  await vote(voter, 1); await voter.waitForSelector(".mark");
-  assert.match(await voter.locator(".head").innerText(), /voted for Pizza/);
+  const [one, two] = await links(host), a = await open(one), b = await open(two);
+  await a.waitForSelector("text=Join the vote");
+  assert.equal(await a.locator("img").count(), 1, "only the stamp, the question stays text");
+  await enter(a);
+  assert.match(await a.locator(".head").innerText(), /1 of 2 people joined/);
+  assert.match(a.url(), /#s=[\w-]{86}\.\d+$/, "the address is the private link now");
+  await enter(b); await a.reload(); await a.waitForSelector(".opt");
+  await vote(a, 1); await a.waitForSelector(".mark");
+  assert.match(await a.locator(".head").innerText(), /voted for Pizza/);
+  await a.waitForSelector("text=/ETHEREUM/", { state: "attached", timeout: 25_000 });
   const again = await open("/", { context: host.context() });
   await again.click("a:has-text('Lunch')");
   assert.equal((await links(again))[0], one);
+  assert.match(await again.locator(".head").innerText(), /1 of the 2 people who joined have voted/);
+  // The first link still works in the browser where you joined, and nowhere else.
+  const back = await open(one, { context: a.context() }); await back.waitForSelector("text=/voted for Pizza/");
+  const other = await open(one); await other.waitForSelector("text=/already joined, but not in this browser/");
+});
+test("the private link votes in another browser, and the same person can't vote again there", async () => {
+  const { people: [a] } = await ready("Move?"), phone = await open(a.url().slice(site.url.length));
+  await vote(phone, 0); await phone.waitForSelector(".mark");
+  await vote(a, 1); await a.waitForSelector(".mark");
+  assert.match(await a.locator(".head").innerText(), /voted for Soup/);
+});
+test("the voting page never asks ADI about your ballot", async () => {
+  const { all, people: [a] } = await ready("Quiet?"), { addressOf, unpack } = await import("../public/vote.js"), me = addressOf(unpack(all[0].slice(4), 2)[0]).slice(2).toLowerCase();
+  const said = []; a.on("request", (q) => said.push(q.url() + (q.postData() ?? "")));
+  await a.reload(); await vote(a, 1); await a.waitForSelector(".mark");
+  assert.ok(said.length > 3);
+  assert.ok(!said.join("\n").toLowerCase().includes(me));
 });
 test("lost wallet answer, then no to the second try: the links stay", async () => {
   const wallet = `async(r,q)=>{if(q.method!=="eth_sendTransaction")return r(q);window.n=(window.n??0)+1;if(n>1)throw Object.assign(new Error("no"),{code:4001});window.late=()=>r(q);throw Object.assign(new Error("Failed to fetch"),{code:-32603})}`;
@@ -49,6 +80,38 @@ test("lost wallet answer, then no to the second try: the links stay", async () =
   await later.click("text=Check again"); await later.locator("section > .btns button").first().click();
   assert.equal((await links(later)).length, 2);
 });
+test("the same link in two tabs keeps the secret that joined", async () => {
+  const host = await open(); await make(host, "Tabs?"); const [one] = await links(host), a = await open(one), b = await open(one, { context: a.context() });
+  await a.waitForSelector("text=Join the vote"); await b.waitForSelector("text=Join the vote");
+  await enter(a); const { url } = { url: a.url() }; await a.close();
+  await b.click("text=Join the vote"); await b.waitForSelector("text=You're in");
+  assert.equal(b.url(), url);
+});
+test("another account in the wallet for the second try: the first vote is still yours", async () => {
+  const other = await site.play.people[2].getAddress();
+  const wallet = `async(r,q)=>{if(q.method==="eth_requestAccounts"&&window.n)return[${JSON.stringify(other)}];if(q.method!=="eth_sendTransaction")return r(q);window.n=(window.n??0)+1;if(n>1)throw Object.assign(new Error("no"),{code:4001});window.late=()=>r(q);throw Object.assign(new Error("Failed to fetch"),{code:-32603})}`;
+  const p = await open("/", { wallet }); await p.clock.install(); await make(p, "Whose?");
+  for (let i = 0; i < 60 && !(await p.locator("text=Send the same one again").count()); i++) { await p.clock.runFor(2000); await new Promise((r) => setTimeout(r, 20)); }
+  await p.click("text=Send the same one again"); await p.waitForSelector("text=/said no in your wallet/i");
+  await p.evaluate(() => late());
+  const later = await open("/", { context: p.context() });
+  await later.click("text=Check again"); await later.locator("section > .btns button").first().click();
+  assert.equal((await links(later)).length, 2);
+});
+test("deploying: a lost answer is found again, and it never pays a second time without asking", async () => {
+  // The third one gets sent, but its answer is lost. The fourth never leaves the wallet.
+  const wallet = `async(r,q)=>{if(q.method!=="eth_sendTransaction")return r(q);window.n=(window.n??0)+1;if(n===3){await r(q);throw new Error("lost")}if(n===4)throw new Error("lost");return r(q)}`;
+  const p = await open("/deploy.html", { wallet }), out = p.locator("#out");
+  await p.click("#go"); await p.waitForSelector("text=/don't know if Semaphore was sent/");
+  await p.click("#go"); await p.waitForSelector("text=/don't know if PostalVote was sent/");
+  assert.equal(await p.evaluate(() => n), 4, "Semaphore wasn't sent twice");
+  await p.click("#go"); await p.waitForSelector("text=/pay a second time/"); assert.equal(await p.evaluate(() => n), 4);
+  await p.click("#go"); await p.waitForSelector("text=/^Done/");
+  const at = (await out.innerText()).match(/0x[0-9a-fA-F]{40}/)[0];
+  assert.notEqual(await site.play.eth.getCode(at), "0x");
+  await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.includes("deploy")), s = JSON.parse(localStorage[k]); s.PostalVote.of = "older"; localStorage[k] = JSON.stringify(s); });
+  await p.reload(); await p.click("#go"); await p.waitForFunction((a) => /^Done/.test(document.getElementById("out").textContent) && !document.getElementById("out").textContent.includes(a), at);
+});
 test("a plain no in the wallet leaves nothing behind", async () => {
   const p = await open("/", { wallet: `async(r,q)=>{if(q.method==="eth_sendTransaction")throw Object.assign(new Error("no"),{code:4001});return r(q)}` });
   await make(p); await p.waitForSelector("text=/said no in your wallet/i");
@@ -59,34 +122,26 @@ test("a wallet that stays on another chain sends nothing", async () => {
   await make(p); await p.waitForSelector("text=/sent nothing/");
   assert.ok(!(await p.evaluate(() => asked)).includes("eth_sendTransaction"));
 });
-test("counted, and then ADI stops answering: it still says counted", async () => {
-  const host = await open(); await make(host); const [one] = await links(host), p = await open(one);
-  let dead = false;
-  await p.route("**/rpc", async (route) => {
-    if (dead) return route.abort();
-    const r = await route.fetch(), text = await r.text();
-    if (route.request().postData().includes("eth_call") && /0{63}2/.test(text) && sent) dead = true;
-    await route.fulfill({ response: r, body: text });
-  });
+test("counted, and then ADI stops answering: it never says nothing was sent", async () => {
+  const { people: [p] } = await ready("Down?");
   let sent = false; p.on("request", (q) => { if (q.postData()?.includes("eth_sendRawTransaction")) sent = true; });
-  await vote(p, 1); await p.waitForSelector(".mark");
-  assert.match(await p.locator(".head").innerText(), /voted for Pizza/);
+  await p.route("**/rpc", (route) => (sent && !route.request().postData().includes("eth_sendRawTransaction") ? route.abort() : route.continue()));
+  await p.clock.install(); await vote(p, 1);
+  for (let i = 0; i < 90 && !(await p.locator(".say.bad").count()); i++) { await p.clock.runFor(2000); await new Promise((r) => setTimeout(r, 50)); }
+  assert.match(await p.locator(".say.bad").innerText(), /don't know if your vote arrived/);
+  await p.unroute("**/rpc"); await p.reload(); await p.waitForSelector("text=/voted for Pizza/");
 });
-test("somebody else with your link was faster: you hear what the ballot voted", async () => {
-  const host = await open(); await make(host); const [one] = await links(host), slow = await open(one), quick = await open(one);
-  await slow.route("**/rpc", async (route) => {
-    if (route.request().postData().includes("eth_sendRawTransaction") && !(await quick.locator(".mark").count())) { await vote(quick, 0); await quick.waitForSelector(".mark"); }
-    await route.continue();
-  });
-  await vote(slow, 1); await slow.waitForSelector(".mark");
-  assert.match(await slow.locator(".head").innerText(), /voted for Soup[^]*Wasn't that you/);
+test("somebody else joined with your link: you hear it", async () => {
+  const host = await open(); await make(host, "Mine too?"); const [one] = await links(host), slow = await open(one), quick = await open(one);
+  await slow.waitForSelector("text=Join the vote"); await enter(quick);
+  await slow.click("text=Join the vote"); await slow.waitForSelector("text=/Somebody already joined/");
 });
 test("a stranger who takes your ballot first can't pass their vote off as yours", async () => {
   const { play } = site, stranger = play.people[3];
   const wallet = `async(r,q)=>{if(q.method==="eth_sendTransaction"){await steal(q.params[0].data)}return r(q)}`;
   const c = await chrome.newContext(); await c.exposeFunction("steal", async () => {
     const [d] = await saved(p);
-    await (await stranger.sendTransaction({ to: play.contract, data: createData({ ...d, question: "Stolen", keys: d.keys.slice(0, 1) }), value: 1n })).wait();
+    await (await stranger.sendTransaction({ to: play.contract, data: createData({ ...d, question: "Stolen", stamp: 1n, postage: 1n }), value: BigInt(d.keys.length * 2 + 4) })).wait();
   });
   const p = await open("/", { wallet, context: c }); await make(p, "Mine?");
   await p.waitForSelector("text=/postage came back|contract said no|execution reverted/i");
@@ -105,12 +160,14 @@ test("a slow answer never shows another ballot under this link", async () => {
   await p.route("**/rpc", async (route) => { if (first) { first = false; await new Promise((r) => setTimeout(r, 900)); } await route.continue(); });
   await p.evaluate((h) => (location.hash = h), one.slice(1)); await p.waitForTimeout(100); await p.evaluate((h) => (location.hash = h), two.slice(1));
   await p.waitForTimeout(1500);
-  assert.match(await p.locator(".head").innerText(), /ballot 2 of 2/);
+  await p.click("text=Join the vote"); await p.waitForSelector("text=You're in");
+  await host.reload(); await links(host);
+  assert.deepEqual(await host.locator(".papers b").allInnerTexts(), ["Not yet", "Joined"]);
 });
-test("a computer with the wrong time can still vote", async () => {
+test("a computer with the wrong time can still join", async () => {
   const host = await open(); await make(host); const [one] = await links(host);
   const p = await open(one, { clock: Date.now() + 10 * 86_400_000 });
-  await p.waitForSelector("text=Post my vote");
+  await enter(p);
 });
 test("made up vote numbers and addresses", async () => {
   for (const v of ["1.5", "1e30", "-1", "x"]) { const p = await open(`/#v=${v}`); await p.waitForSelector("text=no vote with that number"); await p.close(); }
