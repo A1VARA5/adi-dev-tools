@@ -30,6 +30,12 @@ SDK, Hardhat plugin, starter app, a project checker, contract templates and nine
 
 Made by MANIFESTA. If you're from ADI, or building on it, and want to talk, message me: [@MAN1FE5TA on X](https://x.com/MAN1FE5TA) or [@sh1nz0u on Telegram](https://t.me/sh1nz0u).
 
+If this saved you some time, you can send me some ADI for coffee. Send it on ADI Chain itself and not over the bridge, because right now the bridge would give it back to you:
+
+```
+0x35085C9A5cf3682b59dfa87eA2d953a6DFa69a78
+```
+
 > **Made an app with `create-adi-app` 0.1.17 or older?** It came without a `.gitignore`, so your `.env` with your private key can end up in git. Check with `git ls-files .env`. If it prints anything, run `git rm --cached .env` and add `.env` to a `.gitignore`. If you ever pushed it, that key is burned, so move the money to a new wallet.
 
 ---
