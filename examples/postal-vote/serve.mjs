@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".wasm": "application/wasm" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 const RULES = JSON.parse(readFileSync(new URL("public/vercel.json", import.meta.url), "utf8")).headers[0].headers;
 const root = fileURLToPath(new URL("public/", import.meta.url));
 

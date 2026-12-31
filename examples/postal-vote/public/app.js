@@ -16,16 +16,31 @@ function h(tag, props = {}, ...kids) {
   return e;
 }
 function svg(html) { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild; } // only ever our own drawings
-const cross = () => svg('<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 8c8 7 17 16 26 25M33 6C25 15 15 24 7 34" fill="none" stroke="#c4202e" stroke-width="5" stroke-linecap="round"/></svg>');
-const postmark = (top, bottom) => {
-  const m = svg('<svg class="mark" viewBox="0 0 200 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="37" stroke-width="1.5"/><path d="M98 26c12-8 22 8 34 0s22 8 34 0 22 8 30 2M98 42c12-8 22 8 34 0s22 8 34 0 22 8 30 2M98 58c12-8 22 8 34 0s22 8 34 0 22 8 30 2M98 74c12-8 22 8 34 0s22 8 34 0 22 8 30 2"/></g><text x="50" y="47"></text><text x="50" y="64"></text></svg>');
-  const [a, b] = m.querySelectorAll("text"); a.textContent = top; b.textContent = bottom;
-  return m;
-};
-const stamp = (text, mark) => h("figure", { className: "stamp" }, h("div", {}, h("span", {}, text, h("img", { src: "dog.webp", alt: "", width: 300, height: 300 }))), mark);
-/** The stamp comes first in the page so the text can flow around it on a phone. */
-const head = (cls, words, mark) => h("div", { className: `head ${cls}` }, mark, words);
-const show = (...kids) => { page.replaceChildren(h("section", { className: "sheet" }, ...kids)); };
+const cross = () => svg('<svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M8 8l24 24"/><path pathLength="1" d="M32 8L8 32"/></svg>');
+const tick = () => svg('<svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M8 21l8 9L32 11"/></svg>');
+const title = (question) => h("h1", { className: question.length > 70 ? "long" : "" }, question);
+const small = () => h("i", { className: "env", "aria-hidden": "true" });
+
+/** The ballot in its envelope. It's a picture of what the page says anyway, so screen readers skip it. */
+const paper = (question, options, pick) => h("div", { className: "ballot" }, h("p", { className: question ? "" : "empty" }, question || "Your question"),
+  h("ul", {}, options.slice(0, 4).map((o, i) => h("li", { className: i + 1 === pick ? "on" : "" }, h("span", {}, o), h("i", {}, i + 1 === pick && cross())))), options.length > 4 && h("small", {}, `and ${options.length - 4} more`));
+const BACK = '<svg class="back" viewBox="0 0 400 480"><defs><pattern id="tint" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 3h12M0 7h12M0 11h12M15 0v12M19 0v12M23 0v12M3 12v12M7 12v12M11 12v12M12 15h12M12 19h12M12 23h12" fill="none" stroke="#5b9a83" stroke-width="1.300"/></pattern></defs><g class="open"><path d="M2 202L188 38q12-10 24 0L398 202z" fill="#d5e8dd"/><path d="M2 202L188 38q12-10 24 0L398 202z" fill="url(#tint)"/></g><path d="M0 200h400v268q0 12-12 12H12q-12 0-12-12z" fill="#bcd8ca"/><path d="M0 200h400v200H0z" fill="url(#tint)"/></svg>';
+const FRONT = '<svg class="front" viewBox="0 0 400 480"><path d="M0 200l176 142q24 18 48 0L400 200v268q0 12-12 12H12q-12 0-12-12z" fill="#e6f2eb"/><path d="M4 476l172-134M396 476L224 342" fill="none" stroke="#a9cbbb" stroke-width="2"/><g class="shut"><path d="M0 200h400L218 352q-18 14-36 0z" fill="#f3f9f5" stroke="#a9cbbb" stroke-width="2" stroke-linejoin="round"/></g></svg>';
+/** `posted` closes the envelope, and `fresh` lets you see it happen. */
+function envelope(inside, caption, { posted, fresh } = {}) {
+  const words = h("figcaption", { className: posted ? "mark" : "" }, caption);
+  return Object.assign(h("aside", { className: "desk", "aria-hidden": "true" }, h("figure", { className: `scene${posted ? " posted" : ""}${fresh ? " fresh" : ""}` }, h("div", { className: "letter" }, svg(BACK), h("div", { className: "slot" }, inside), svg(FRONT), posted && h("b", { className: "seal" }, tick())), words)), { words });
+}
+/** Everybody's envelopes. They all look the same, and that's the point. */
+const crowdDesk = (title, list, note) => h("aside", { className: "desk" }, h("div", { className: "crowd" }, h("h2", {}, title), list, note && h("p", {}, note)));
+const head = (...words) => h("div", { className: "head" }, words);
+const state = (kind, text) => h("p", { className: `state ${kind}` }, text);
+/** Changes only what's new, because an envelope that gets put in again would start moving again. */
+function show(desk, ...kids) {
+  const sheet = h("section", { className: "sheet" }, ...kids), old = page.querySelector(":scope > .sheet");
+  if (desk && desk.parentNode === page && old) { old.replaceWith(sheet); return; }
+  page.replaceChildren(...[sheet, desk].filter(Boolean)); page.className = desk ? "with" : "";
+}
 const link = (hash) => h("a", { href: `${explorer}/tx/${hash}`, target: "_blank", rel: "noreferrer" }, "Look it up");
 const say = () => { const p = h("p", { className: "say", role: "status" }); return Object.assign(p, { to: (kind, ...k) => { p.className = `say ${kind}`; p.replaceChildren(...k); } }); };
 
@@ -46,14 +61,15 @@ async function ballotPage([key, seed], here) {
   const me = addressOf(key), old = mine().find((x) => x.ballot === me && x.contract === contract);
   const b = await readBallot(ask, contract, me);
   if (!here()) return;
-  if (!b) return show(h("h1", {}, "This ballot isn't in any vote"), h("p", {}, "Check that you have the whole link. If somebody only just made this vote, wait a minute and reload."));
+  if (!b) return show(null, h("h1", {}, "This ballot isn't in any vote"), h("p", {}, "Check that you have the whole link. If somebody only just made this vote, wait a minute and reload."));
   const { vote } = b;
   if (old && holds(vote, old.secret)) return void location.replace(`#${privateHash({ ...old, id: b.id })}`);
   const now = await stage(ask, contract, b.id);
   if (!here()) return;
   document.title = vote.question;
-  if (b.joined) return show(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, "This ballot already joined, but not in this browser. Open it where you joined, or use the private link you got there."), h("p", { className: "soft" }, "Wasn't that you? Then somebody else had your link. Tell the person who sent it.")), stamp("Postage paid")), seeAll(b.id));
-  if (now !== "joining") return show(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, WHY.JoiningIsOver)), stamp("Postage paid")), seeAll(b.id));
+  const desk = (text) => envelope(paper(vote.question, vote.options), text);
+  if (b.joined) return show(desk("Already joined"), head(title(vote.question), h("p", {}, "This ballot already joined, but not in this browser. Open it where you joined, or use the private link you got there."), h("p", { className: "soft" }, "Wasn't that you? Then somebody else had your link. Tell the person who sent it.")), seeAll(b.id));
+  if (now !== "joining") return show(desk("Joining is over"), head(title(vote.question), h("p", {}, WHY.JoiningIsOver)), seeAll(b.id));
   const out = say(), go = h("button", { type: "button" }, "Join the vote");
   go.onclick = async () => {
     go.disabled = true; out.to("", "Joining...");
@@ -67,9 +83,9 @@ async function ballotPage([key, seed], here) {
     } catch (e) { console.error(e); out.to("bad", "ADI didn't answer. Reload in a minute, this page shows if you're in."); }
     go.disabled = false;
   };
-  show(head("", h("div", {}, h("h1", {}, vote.question),
+  show(desk("Postage paid"), head(title(vote.question),
     h("p", {}, `You got one of ${vote.joined.length} ballots. First everybody joins, and then you vote without anybody seeing which one is yours.`),
-    h("p", { className: "soft" }, `Join until ${when(vote.joinBy)}. You need no wallet and no coins, the postage is paid.`)), stamp("Postage paid")),
+    h("p", { className: "soft" }, `Join until ${when(vote.joinBy)}. You need no wallet and no coins, the postage is paid.`)),
     h("ul", { className: "peek" }, vote.options.map((o) => h("li", {}, o))), go, out);
 }
 const seeAll = (id) => h("p", {}, h("a", { href: `#v=${id}` }, "See the whole vote"));
@@ -84,16 +100,16 @@ async function privatePage([secret, seed], id, here) {
     let vote, now, choice;
     try { [vote, now, choice] = await Promise.all([readVote(ask, contract, id), stage(ask, contract, id), choiceOf(ask, contract, id, own)]); } catch (e) { if (first) throw e; continue; }
     if (!here()) return;
-    if (!holds(vote, secret)) return show(h("h1", {}, "This private link isn't in this vote"), h("p", {}, "Copy the whole link again from the browser where you joined."));
+    if (!holds(vote, secret)) return show(null, h("h1", {}, "This private link isn't in this vote"), h("p", {}, "Copy the whole link again from the browser where you joined."));
     document.title = vote.question; first = false;
     if (choice) return counted(vote, id, own, choice, false, here);
     const all = vote.joined.length, crowd = vote.members.length;
     if (now === "joining") {
-      show(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, h("b", {}, `You're in. ${crowd} of ${all} people joined so far.`), ` Voting opens when everybody is in, or on ${when(vote.joinBy)}.`),
-        h("p", {}, "Come back to this page in this browser. If you want to vote somewhere else, take your private link with you, and don't show it to anybody."), h("div", { className: "btns" }, myLink())), stamp("Postage paid", postmark("JOINED", "WAIT"))));
+      show(crowdDesk(`${crowd} of ${all} are in`, h("ul", { className: `papers bare ${size(all)}` }, vote.joined.map((_, i) => h("li", { className: i < crowd ? "in" : "" }, small()))), "You're one of these, and nothing shows which one."), head(title(vote.question), h("p", {}, h("b", {}, `You're in. ${crowd} of ${all} people joined so far.`), ` Voting opens when everybody is in, or on ${when(vote.joinBy)}.`),
+        h("p", {}, "Come back to this page in this browser. If you want to vote somewhere else, take your private link with you, and don't show it to anybody."), h("div", { className: "btns" }, myLink())));
       continue;
     }
-    if (now === "closed") return show(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, "This vote is over and you didn't vote.")), stamp("Vote closed")), ...result(vote, now), seeAll(id));
+    if (now === "closed") return show(envelope(paper(vote.question, vote.options), "Vote closed"), head(title(vote.question), h("p", {}, "This vote is over and you didn't vote.")), ...result(vote, now), seeAll(id));
     return voteForm({ vote, id, secret, seed, own, here });
   }
 }
@@ -101,6 +117,8 @@ function voteForm({ vote, id, secret, seed, own, here }) {
   const out = say(), go = h("button", { type: "submit" }, "Post my vote"), crowd = vote.members.length;
   const form = h("form", {}, h("fieldset", {}, h("legend", {}, "Put your cross in one box"),
     vote.options.map((o, i) => h("label", { className: "opt" }, h("input", { type: "radio", name: "choice", value: String(i + 1), required: true }), h("span", {}, o), h("i", {}, cross())))), go, out);
+  const desk = envelope(paper(vote.question, vote.options), "Postage paid");
+  form.onchange = () => desk.querySelector(".ballot").replaceWith(paper(vote.question, vote.options, Number(new FormData(form).get("choice"))));
   const lock = (on) => { go.disabled = on; form.querySelector("fieldset").disabled = on; };
   // The proof is what counts, so any wallet can send it. Sending it twice can't count twice.
   const byWallet = (proof) => {
@@ -138,10 +156,10 @@ function voteForm({ vote, id, secret, seed, own, here }) {
     }
     lock(false);
   };
-  show(head("", h("div", {}, h("h1", {}, vote.question),
+  show(desk, head(title(vote.question),
     h("p", {}, `You're one of ${crowd} people who joined. ADI checks that your vote comes from one of them, and nobody can see from which one. You can't change it later.`),
     crowd < 5 && h("p", {}, h("b", {}, `With only ${crowd} ${crowd === 1 ? "person" : "people"} it's easy to guess who voted what.`)),
-    h("p", { className: "soft" }, `Open until ${when(vote.closes)}.`)), stamp("Postage paid")), form);
+    h("p", { className: "soft" }, `Open until ${when(vote.closes)}.`)), form);
 }
 const everybody = (vote, now) => now === "open" && vote.cast > 0 && vote.cast === vote.members.length;
 /** Shows how it went, but only when nobody can vote any more. Otherwise people could watch the count and guess who voted. */
@@ -152,12 +170,11 @@ function result(vote, now) {
   return [h("h2", {}, !best ? "Nobody voted." : top.length === 1 ? `${top[0]} won with ${best} of ${all}.` : `It's a tie between ${top.slice(0, -1).join(", ")} and ${top.at(-1)}, with ${best} each.`), count(vote)];
 }
 async function counted(vote, id, own, choice, fresh, here) {
-  const status = h("p", { className: "soft" }, "Looking if it's final on Ethereum..."), sheet = (done) => head(fresh && !now && !done ? "fresh" : "", h("div", {}, h("h1", {}, vote.question),
-    h("p", {}, "You voted for ", h("b", {}, vote.options[choice - 1]), ". It's counted and nobody can change it. Only you can see this, everybody else just sees that one more person voted."), status),
-    stamp("Postage paid", postmark(done ? "FINAL" : "COUNTED", done ? "ETHEREUM" : "ON ADI")));
+  const status = h("p", { className: "soft" }, "Looking if it's final on Ethereum..."), desk = envelope(paper(vote.question, vote.options, choice), "Counted on ADI", { posted: true, fresh }), sheet = () => head(title(vote.question),
+    h("p", {}, "You voted for ", h("b", {}, vote.options[choice - 1]), ". It's counted and nobody can change it. Only you can see this, everybody else just sees that one more person voted."), status);
   let now = null, done = false;
-  const draw = () => show(sheet(done), ...(now ? result(vote, now) : []), seeAll(id));
-  draw();
+  const draw = () => show(desk, sheet(), ...(now ? result(vote, now) : []), seeAll(id));
+  draw(); if (fresh) scrollTo(0, 0);
   for (; here(); await wait(10_000)) {
     if (document.hidden && now) continue;
     const [v, stageNow, old] = await Promise.all([readVote(ask, contract, id).catch(() => null), stage(ask, contract, id).catch(() => null), done ? null : finalVote(ask, contract, id, own)]);
@@ -165,6 +182,7 @@ async function counted(vote, id, own, choice, fresh, here) {
     if (v && stageNow) [vote, now] = [v, stageNow];
     if (!done) {
       done = Boolean(old?.choice);
+      if (done) desk.words.textContent = "Final on Ethereum";
       status.textContent = done ? "Ethereum has checked the proof for your vote's block, so it's final there too." : old ? "It's on ADI now and on its way to Ethereum. This page shows when it's final there." : "I can't see right now if it's final on Ethereum.";
     }
     draw();
@@ -173,16 +191,17 @@ async function counted(vote, id, own, choice, fresh, here) {
 }
 
 // ---- the result -----------------------------------------------------------------------------
+/** Every vote is one envelope, so many of them have to be smaller. */
+const size = (n) => (n <= 12 ? "big" : n <= 60 ? "mid" : "tiny");
 function count(vote) {
   const best = Math.max(...vote.counts);
   return h("ul", { className: "count" }, vote.options.map((o, i) => {
-    const bar = h("b"); bar.style.width = `${vote.cast ? (vote.counts[i] / vote.cast) * 100 : 0}%`;
-    return h("li", { className: best && vote.counts[i] === best ? "top" : "" }, h("div", {}, h("span", {}, o), h("span", {}, String(vote.counts[i]))), h("span", { className: "bar" }, bar));
+    return h("li", { className: best && vote.counts[i] === best ? "top" : "" }, h("span", {}, o), h("b", {}, String(vote.counts[i])), h("div", { className: size(vote.cast) }, Array.from({ length: vote.counts[i] }, small)));
   }));
 }
 async function votePage(id, here) {
   let mineToo, final = null, n = 0, first = true;
-  const live = h("div"), note = say();
+  const live = h("div"), note = say(), desk = crowdDesk("", null);
   for (; here(); await wait(10_000)) {
     if (document.hidden && !first) continue;
     try {
@@ -193,13 +212,13 @@ async function votePage(id, here) {
       const crowd = vote.members.length, all = vote.joined.length;
       const line = now === "joining" ? `${crowd} of ${all} people joined. Voting opens when everybody is in, or on ${when(vote.joinBy)}.`
         : `${vote.cast} of the ${crowd} people who joined have voted${final ? `, and ${final.cast} of those votes ${final.cast === 1 ? "is" : "are"} final on Ethereum` : ""}. ${now === "closed" || everybody(vote, now) ? "The vote is over." : `Open until ${when(vote.closes)}.`}`;
-      live.replaceChildren(head("", h("div", {}, h("h1", {}, vote.question), h("p", {}, line)), stamp(everybody(vote, now) ? "Everybody voted" : { joining: "Joining now", open: "Vote open", closed: "Vote closed" }[now])), ...result(vote, now),
-        h("h2", {}, "Who joined"), h("ul", { className: "papers" }, vote.joined.map((j, i) => h("li", { className: j ? "in" : "" }, `No. ${i + 1}`, h("b", {}, j ? "Joined" : "Not yet")))),
+      live.replaceChildren(head(title(vote.question), everybody(vote, now) ? state("over", "Everybody voted") : state(now === "closed" ? "over" : "", { joining: "Joining now", open: "Vote open", closed: "Vote closed" }[now]), h("p", {}, line)), ...result(vote, now),
         h("p", { className: "soft" }, "You can see who joined, but not who voted or what they picked. The person who made this vote made the ballots too, so they could have kept some for themselves. Know how many people should have one, and compare."));
+      desk.replaceChildren(...crowdDesk("Who joined", h("ul", { className: `papers ${size(all)}` }, vote.joined.map((j, i) => h("li", { className: j ? "in" : "" }, small(), `No. ${i + 1}`, h("b", {}, j ? "Joined" : "Not yet"))))).childNodes);
       note.to("");
-      if (first) { document.title = vote.question; show(live, note, mineToo && linksPart(mineToo, vote, now)); first = false; }
+      if (first) { document.title = vote.question; show(desk, live, note, mineToo && linksPart(mineToo, vote, now)); first = false; }
     } catch (e) {
-      if (reason(e) === "NoSuchVote") return show(h("h1", {}, "There's no vote with that number"), h("p", {}, h("a", { href: "#" }, "Start one")));
+      if (reason(e) === "NoSuchVote") return show(null, h("h1", {}, "There's no vote with that number"), h("p", {}, h("a", { href: "#" }, "Start one")));
       if (first) throw e;
       note.to("bad", "ADI isn't answering, so this may be out of date.");
     }
@@ -308,21 +327,25 @@ const lost = (d) => ["I don't know if your vote got made. Don't pay again yet. "
 
 async function hostPage(here) {
   document.title = "Postal Vote";
-  const options = h("div"), out = say(), cost = h("p", { className: "soft" }), go = h("button", { type: "submit" }, "Pay the postage");
+  const options = h("div", { className: "rows" }), out = say(), cost = h("p", { className: "soft" }), go = h("button", { type: "submit" }, "Pay the postage");
   const add = () => {
     const i = options.children.length + 1; if (i > 8) return;
-    const x = h("button", { type: "button", className: "plain", "aria-label": `Remove answer ${i}` }, "Remove"), row = h("div", { className: "row" }, h("input", { type: "text", name: "option", maxLength: 80, "aria-label": `Answer ${i}`, autocomplete: "off" }), x);
-    x.onclick = () => { if (options.children.length > 2) row.remove(); }; options.append(row);
+    const x = h("button", { type: "button", className: "off", "aria-label": `Remove answer ${i}` }, cross()), row = h("div", { className: "row" }, h("input", { type: "text", name: "option", maxLength: 80, "aria-label": `Answer ${i}`, placeholder: ["Pizza at home", "Ramen on the corner", "That new curry place"][i - 1] ?? "Another answer", autocomplete: "off" }), x);
+    x.onclick = () => { if (options.children.length > 2) row.remove(); draw(); }; options.append(row); draw();
   };
-  add(); add(); add();
-  const more = h("button", { type: "button", className: "plain" }, "Add an answer"); more.onclick = add;
+  const more = h("button", { type: "button", className: "plain" }, "Add an answer"); more.onclick = () => { add(); options.lastChild.querySelector("input").focus(); };
   const local = (d) => new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16), n = h("input", { type: "number", name: "n", min: "2", max: "200", value: "10", required: true });
   const form = h("form", {},
-    h("label", { className: "f" }, "What are you asking?", h("input", { type: "text", name: "question", maxLength: 200, required: true, autocomplete: "off", placeholder: "Where do we eat on Friday?" })),
-    h("fieldset", {}, h("legend", {}, "The answers"), options), h("div", { className: "btns" }, more),
-    h("label", { className: "f" }, "How many people?", n),
-    h("div", { className: "two" }, [["joinBy", "Everybody joins until", 0.5], ["closes", "Voting closes", 1]].map(([name, text, days]) => h("label", { className: "f" }, text, h("input", { type: "datetime-local", name, required: true, value: local(new Date(Date.now() + days * 86_400_000)) })))),
-    cost, go, out);
+    h("label", { className: "f ask" }, "What are you asking?", h("input", { type: "text", name: "question", maxLength: 200, required: true, autocomplete: "off", placeholder: "Where do we eat on Friday?" })),
+    h("fieldset", {}, h("legend", {}, "The answers"), options, more),
+    h("div", { className: "three" }, h("label", { className: "f" }, "How many people?", n), [["joinBy", "Everybody joins until", 0.5], ["closes", "Voting closes", 1]].map(([name, text, days]) => h("label", { className: "f" }, text, h("input", { type: "datetime-local", name, required: true, value: local(new Date(Date.now() + days * 86_400_000)) })))),
+    h("div", { className: "pay" }, go, cost), out);
+  const desk = envelope(paper("", []), "");
+  function draw() {
+    desk.querySelector(".ballot").replaceWith(paper(form.elements.question.value.trim(), [...options.querySelectorAll("input")].map((x) => x.value.trim())));
+    desk.words.textContent = n.value >= 2 && n.value <= 200 ? `${Number(n.value)} of these, one for each person` : "One for each person";
+  }
+  add(); add(); add(); form.addEventListener("input", draw);
   const gas = await prices(ask, 1).then(() => true, () => false), cache = new Map();
   if (!here()) return;
   const price = async () => {
@@ -354,13 +377,19 @@ async function hostPage(here) {
     go.disabled = false;
   };
   const past = drafts().filter((d) => d.contract === contract);
-  show(head("", h("div", {}, h("h1", {}, "Ask people something, and nobody sees who picked what"), h("p", {}, "Everybody gets a ballot as a link or a QR code and votes in private. They need no wallet and no coins, because you already paid the postage. ADI counts the votes, and anybody can check the count.")), stamp("Postage paid", postmark("ADI", "TESTNET"))),
-    h("div", { className: "cols" }, form, h("div", { className: "how" }, h("h2", {}, "How it works"),
-      h("p", {}, "First everybody opens their link and joins. Their browser makes a secret that you never see, and only a fingerprint of it goes on the list."),
-      h("p", {}, "Then they vote. Their browser proves that the vote comes from somebody on the list, without saying who, and ADI checks that proof. The proof system is Semaphore, which is open source."),
-      h("p", {}, "Votes go out through a few shared postboxes that you paid for, so the fee doesn't show who voted either."),
-      h("p", {}, "People still have to trust you to hand the ballots out fairly, and if only three people join it's easy to guess."),
-      past.length > 0 && [h("h2", { className: "part" }, "Your votes in this browser"), past.map((d) => h("p", {}, d.id ? h("a", { href: `#v=${d.id}` }, d.question) : [d.question, " ", Object.assign(h("button", { type: "button", className: "plain" }, "Check again"), { onclick: () => unfinished(d) })]))])));
+  show(desk, head(h("h1", {}, "Ask people something. ", h("span", {}, "Nobody sees who picked what.")), h("p", {}, "Everybody gets a ballot as a link or a QR code. They need no wallet and no coins, because you already paid the postage.")), form,
+    past.length > 0 && h("div", { className: "part" }, h("h2", {}, "Your votes in this browser"), h("ul", { className: "past" }, past.map((d) => h("li", {}, d.id ? h("a", { href: `#v=${d.id}` }, d.question) : [d.question, " ", Object.assign(h("button", { type: "button", className: "plain" }, "Check again"), { onclick: () => unfinished(d) })])))));
+  page.append(how());
+}
+function how() {
+  const seen = [["Who got which ballot", "Yes", "No", "No"], ["Which ballots joined", "Yes", "Yes", "Yes"], ["The votes, without names", "When it's over", "When it's over", "Right away"], ["Who picked what", "No", "No", "No"]];
+  return h("section", { className: "how" }, h("div", {}, h("h2", {}, "How it works"), h("ol", {},
+    h("li", {}, h("b", {}, "Everybody joins."), " They open their link, and their browser makes a secret that you never see. Only a fingerprint of it goes on the list."),
+    h("li", {}, h("b", {}, "Then they vote."), " Their browser proves that the vote comes from somebody on the list, without saying who. ADI checks that proof. The proof system is Semaphore, which is open source."),
+    h("li", {}, h("b", {}, "The votes get posted."), " They go out through a few shared postboxes that you paid for, so the fee doesn't show who voted either. ADI counts them, and anybody can check the count."))),
+  h("div", {}, h("h2", {}, "Who can see what"), h("table", {}, h("thead", {}, h("tr", {}, h("td"), ["You", "The voters", "Anybody on ADI"].map((x) => h("th", { scope: "col" }, x)))),
+    h("tbody", {}, seen.map(([what, ...who]) => h("tr", {}, h("th", { scope: "row" }, what), who.map((x) => h("td", { className: x === "No" ? "no" : "" }, x)))))),
+    h("p", { className: "soft" }, "People still have to trust you to hand the ballots out fairly, and if only three people join it's easy to guess.")));
 }
 function unfinished(d) {
   const out = say(), b = h("button", { type: "button" }, "Check again");
@@ -374,18 +403,19 @@ function unfinished(d) {
   // The same ballots can never be paid twice, so sending this one again is safe.
   const again = h("button", { type: "button", className: "plain" }, "Send the same one again");
   again.onclick = async () => { again.disabled = true; try { const r = await send(d, out); if (r === "made") return void (location.hash = `v=${drafts().find((x) => x.keys[0] === d.keys[0]).id}`); out.to("bad", ...lost(d)); } catch (e) { out.to("bad", e.message); } again.disabled = false; };
-  show(h("h1", {}, d.question), h("p", {}, ...lost(d)), h("div", { className: "btns" }, b, again), h("p", { className: "soft" }, "Your links are saved in this browser. If the first one still arrives, the second one fails and its postage comes back to you."), out);
+  show(null, title(d.question), h("p", {}, ...lost(d)), h("div", { className: "btns" }, b, again), h("p", { className: "soft" }, "Your links are saved in this browser. If the first one still arrives, the second one fails and its postage comes back to you."), out);
 }
 
 // ---- which page -------------------------------------------------------------------------------
 let turn = 0;
-const broken = () => show(h("h1", {}, "ADI isn't answering"), h("p", {}, "I couldn't read this from the chain, so I don't know how it looks right now. Reload in a minute."));
+const broken = () => show(null, h("h1", {}, "ADI isn't answering"), h("p", {}, "I couldn't read this from the chain, so I don't know how it looks right now. Reload in a minute."));
 async function route() {
-  const t = ++turn, here = () => t === turn, at = new URLSearchParams(location.hash.slice(1));
+  const t = ++turn, here = () => t === turn, at = new URLSearchParams(location.hash.slice(1)), home = document.getElementById("home");
+  if (at.has("s") || at.has("b")) home.removeAttribute("href"); else home.href = "#"; // one wrong tap shouldn't take voters off their ballot
   try {
-    if (!contract) return show(h("h1", {}, "Almost there"), h("p", {}, "Open deploy.html, put the contract on ADI and write its address into config.js."));
+    if (!contract) return show(null, h("h1", {}, "Almost there"), h("p", {}, "Open deploy.html, put the contract on ADI and write its address into config.js."));
     if (at.has("s")) { const [text, id] = at.get("s").split("."), k = unpack(text, 2); if (k && /^\d{1,15}$/.test(id)) return await privatePage(k, Number(id), here); }
-    if (at.has("b") || at.has("s")) { const k = unpack(at.get("b") ?? "", 2); return k ? await ballotPage(k, here) : show(h("h1", {}, "This link isn't complete"), h("p", {}, "A piece of it is missing. Copy the whole link, or scan the code again.")); }
+    if (at.has("b") || at.has("s")) { const k = unpack(at.get("b") ?? "", 2); return k ? await ballotPage(k, here) : show(null, h("h1", {}, "This link isn't complete"), h("p", {}, "A piece of it is missing. Copy the whole link, or scan the code again.")); }
     if (at.has("v")) return await votePage(/^\d{1,15}$/.test(at.get("v")) ? Number(at.get("v")) : 0, here);
     await hostPage(here);
   } catch (e) { console.error(e); if (here()) broken(); }

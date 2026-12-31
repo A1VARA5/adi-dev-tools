@@ -83,4 +83,4 @@ They run the page's own code on a local chain with real proofs. Some of them try
 
 ## Licences
 
-This example is MIT like the rest of the repo, and so is Semaphore. [`public/lib/snarkjs.js`](public/lib) makes the proofs and is GPL-3.0, so it stays in its own file with its licence next to it. Read that licence before you put it in a closed product.
+This example is MIT like the rest of the repo, and so is Semaphore. [`public/lib/snarkjs.js`](public/lib) makes the proofs and is GPL-3.0, so it stays in its own file with its licence next to it. Read that licence before you put it in a closed product. The font is Schibsted Grotesk, and [its licence](public/font/OFL.txt) is next to it too.

@@ -40,14 +40,14 @@ test("make a vote, join, vote, and find everything again later", async () => {
   const host = await open(); await make(host, "Lunch <img src=x onerror=alert(1)>?");
   const [one, two] = await links(host), a = await open(one), b = await open(two);
   await a.waitForSelector("text=Join the vote");
-  assert.equal(await a.locator("img").count(), 1, "only the stamp, the question stays text");
+  assert.equal(await a.locator("img").count(), 0, "the question stays text");
   await enter(a);
   assert.match(await a.locator(".head").innerText(), /1 of 2 people joined/);
   assert.match(a.url(), /#s=[\w-]{86}\.\d+$/, "the address is the private link now");
   await enter(b); await a.reload(); await a.waitForSelector(".opt");
   await vote(a, 1); await a.waitForSelector(".mark");
   assert.match(await a.locator(".head").innerText(), /voted for Pizza/);
-  await a.waitForSelector("text=/ETHEREUM/", { state: "attached", timeout: 25_000 });
+  await a.waitForSelector("text=Final on Ethereum", { state: "attached", timeout: 25_000 });
   const again = await open("/", { context: host.context() });
   await again.click("a:has-text('Lunch')");
   assert.equal((await links(again))[0], one);
@@ -180,6 +180,12 @@ test("a computer with the wrong time can still join", async () => {
   const host = await open(); await make(host); const [one] = await links(host);
   const p = await open(one, { clock: Date.now() + 10 * 86_400_000 });
   await enter(p);
+});
+test("printing shows the ballots and nothing else", async () => {
+  const p = await open(); await make(p, "Paper?", 3); await links(p);
+  await p.evaluate(() => { window.print = () => {}; }); await p.click("text=Print with QR codes"); await p.emulateMedia({ media: "print" });
+  assert.equal(await p.locator(".cut:visible").count(), 3); assert.equal(await p.locator(".cut svg:visible").count(), 3);
+  assert.equal(await p.locator("main:visible, header:visible").count(), 0);
 });
 test("made up vote numbers and addresses", async () => {
   for (const v of ["1.5", "1e30", "-1", "x"]) { const p = await open(`/#v=${v}`); await p.waitForSelector("text=no vote with that number"); await p.close(); }
